@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Advanced Account Management System</title>
     <link rel="icon" href="https://i.ibb.co/8gL0jmF3/web.png">
+    <link rel="manifest" href="manifest.webmanifest">
+    <meta name="theme-color" content="#007bff">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-title" content="Accounts">
+    <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
     <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
     <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"/>
@@ -287,6 +292,7 @@
                 </div>
                 <button type="submit" class="action-btn login-btn">Login <i class="fas fa-sign-in-alt" style="margin-left: 5px;"></i></button>
             </form>
+            <button type="button" class="action-btn install-btn hidden" style="background-color: var(--secondary-color); width: 100%; margin-top: 15px;"><i class="fas fa-download"></i> Install App</button>
              
         </div>
     </div>
@@ -309,6 +315,7 @@
                 </div>
             <div class="sidebar-footer">
                 <button id="manage-users-btn" class="sidebar-btn" style="display: none;"><i class="fas fa-users-cog"></i> Manage Users</button>
+                <button type="button" class="sidebar-btn install-btn hidden"><i class="fas fa-download"></i> Install App</button>
                 <button id="view-logs-btn" class="sidebar-btn"><i class="fas fa-history"></i> View Logs</button>
                 <button id="session-btn" class="sidebar-btn"><i class="fas fa-sign-in-alt"></i> Login</button>
                 <div id="current-user-info"></div>
@@ -1371,6 +1378,31 @@
                   document.getElementById('select-all-checkbox').disabled = !currentUser.canDelete;
              }
         }
+
+        let installPrompt = null;
+        const installButtons = document.querySelectorAll('.install-btn');
+        const isStandalone = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+        const isIos = /iphone|ipad|ipod/i.test(navigator.userAgent);
+        const toggleInstall = show => installButtons.forEach(b => b.classList.toggle('hidden', !show));
+
+        if (isIos && !isStandalone) toggleInstall(true);
+        window.addEventListener('beforeinstallprompt', e => {
+            e.preventDefault();
+            installPrompt = e;
+            toggleInstall(true);
+        });
+        window.addEventListener('appinstalled', () => toggleInstall(false));
+        installButtons.forEach(b => b.addEventListener('click', async () => {
+            if (installPrompt) {
+                installPrompt.prompt();
+                await installPrompt.userChoice;
+                installPrompt = null;
+                toggleInstall(false);
+            } else if (isIos) {
+                Swal.fire({ title: 'Install App', text: 'Tap the Share button, then "Add to Home Screen".', icon: 'info', customClass: { popup: 'glass-panel' } });
+            }
+        }));
+        if ('serviceWorker' in navigator) navigator.serviceWorker.register('sw.js').catch(() => {});
 
         Fancybox.bind('[data-fancybox="gallery"]', {
           Toolbar: {
