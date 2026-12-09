@@ -97,4 +97,4 @@ revoke all on function public._acc_app_key(text) from public, anon, authenticate
 revoke all on function public._acc_ver(text) from public, anon, authenticated;
 revoke all on function public.acc_refresh_software() from public, anon, authenticated;
 
-select cron.schedule('acc-software-refresh', '*/10 * * * *', 'select public.acc_refresh_software()');
+select cron.schedule('acc-software-refresh', '0 3 * * 0', 'select public.acc_refresh_software()');
