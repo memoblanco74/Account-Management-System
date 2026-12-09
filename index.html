@@ -2,7 +2,7 @@
 <html lang="en" dir="ltr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
     <title>Advanced Account Management System</title>
     <link rel="icon" href="https://i.ibb.co/8gL0jmF3/web.png">
     <link rel="manifest" href="manifest.webmanifest">
@@ -271,6 +271,87 @@
       .card-badge { font-size: 0.75rem; padding: 2px 8px; border-radius: 8px; background: var(--primary-accent-color); color: #fff; }
       .card-badge.archived { background: var(--secondary-color); }
       #archive-btn.active { outline: 2px solid var(--primary-accent-color); }
+
+      .sidebar-top { display: contents; }
+      .sidebar-btn .lbl { display: inline; }
+      * { -webkit-tap-highlight-color: transparent; }
+      @media (max-width: 768px) {
+        body { overflow-x: hidden; animation: none; }
+        .dashboard-layout { display: block; height: auto; min-height: 100dvh; overflow: visible; }
+        .sidebar { display: contents; }
+        .sidebar-top { display: block; position: sticky; top: 0; z-index: 40; background: var(--glass-bg); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px); border-bottom: 1px solid var(--glass-border); padding-top: env(safe-area-inset-top); }
+        .sidebar-header { margin: 0; padding: 10px 14px 4px; border: none; }
+        .sidebar-header h3 { font-size: 1.05rem; }
+        .sidebar-action-btn { font-size: 1.5rem; margin-right: 12px; padding: 4px; }
+        .sites-list { display: flex; gap: 8px; overflow-x: auto; overflow-y: hidden; padding: 6px 14px 12px; flex-grow: 0; scroll-snap-type: x proximity; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+        .sites-list::-webkit-scrollbar { display: none; }
+        .site-item { flex: 0 0 auto; margin: 0; padding: 9px 16px; border-radius: 999px; white-space: nowrap; scroll-snap-align: center; background: var(--input-bg-color); border: 1px solid var(--glass-border); font-size: 0.95rem; }
+        .site-item:hover { transform: none; }
+        .site-item .fas { display: none; }
+        .site-item .match-count { float: none; margin-left: 8px; }
+        .sites-list .placeholder { margin: 0; padding: 6px 0; }
+        .sidebar-footer { position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; display: flex; justify-content: space-around; align-items: stretch; margin: 0; padding: 6px 4px calc(6px + env(safe-area-inset-bottom)); border-top: 1px solid var(--glass-border); background: var(--glass-hover); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px); box-shadow: 0 -4px 20px rgba(0,0,0,0.08); }
+        .sidebar-btn { flex: 1 1 0; width: auto; min-width: 0; margin: 0; padding: 6px 2px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 3px; text-align: center; font-size: 0.7rem; border-radius: 12px; }
+        .sidebar-btn:hover { transform: none; }
+        .sidebar-btn .fas { margin: 0; width: auto; font-size: 1.25rem; }
+        .sidebar-btn .lbl { display: block; line-height: 1.1; }
+        .sidebar-btn.logout { color: var(--danger-color); }
+        #archive-btn.active { background: rgba(0, 123, 255, 0.14); outline: none; }
+        #current-user-info { display: none; }
+        .main-content { padding: 14px 14px calc(96px + env(safe-area-inset-bottom)); overflow: visible; }
+        .main-header { flex-direction: row; align-items: center; flex-wrap: nowrap; margin-bottom: 12px; gap: 8px; }
+        #main-title { font-size: 1.45rem; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1; }
+        .header-buttons { width: auto; flex-wrap: nowrap; gap: 8px; flex-shrink: 0; }
+        .header-buttons .action-btn { padding: 0; width: 42px; height: 42px; border-radius: 50%; }
+        .header-buttons .action-btn .lbl { display: none; }
+        .header-buttons #add-account-btn { position: fixed; right: 16px; bottom: calc(82px + env(safe-area-inset-bottom)); width: 56px; height: 56px; z-index: 60; box-shadow: 0 6px 20px rgba(0, 123, 255, 0.45); font-size: 1.3rem; }
+        .header-buttons #add-account-btn:disabled { display: none !important; }
+        .accounts-toolbar { flex-direction: row; flex-wrap: wrap; align-items: center; gap: 10px; padding: 10px; margin-bottom: 14px; border-radius: 14px; }
+        .search-box { flex: 1 1 100%; min-width: 0; }
+        .search-box input { padding: 13px 14px 13px 42px; font-size: 1rem; }
+        .sort-buttons { display: flex; align-items: center; gap: 8px; }
+        .sort-buttons > span { display: none; }
+        .sort-buttons button, .bulk-actions button { padding: 0 14px; min-height: 42px; }
+        .bulk-actions { margin-left: auto; border: none; padding: 0; gap: 12px; }
+        .bulk-actions .lbl { display: none; }
+        .accounts-grid { grid-template-columns: 1fr; gap: 12px; padding-bottom: 20px; }
+        .account-card { display: grid; grid-template-columns: auto 1fr; column-gap: 0; padding: 14px; border-radius: 16px; }
+        .account-card:hover { transform: none; box-shadow: var(--glass-shadow); }
+        .account-card:active { transform: scale(0.985); }
+        .account-card-header { grid-column: 2; grid-row: 1; margin-bottom: 0; min-width: 0; }
+        .account-card-image { width: 48px; height: 48px; margin-right: 12px; flex-shrink: 0; }
+        .account-card h4 { font-size: 1.05rem; }
+        .account-card-checkbox { position: static; grid-column: 1; grid-row: 1 / span 2; align-self: center; margin: 0 14px 0 2px; transform: none; width: 22px; height: 22px; }
+        .account-card-actions { position: static; grid-column: 2; grid-row: 2; opacity: 1; visibility: visible; transform: none; gap: 10px; margin-top: 10px; justify-content: flex-start; }
+        .account-card-actions .card-action-btn { width: 38px; height: 38px; font-size: 0.95rem; }
+        .card-action-btn:hover { transform: none !important; }
+        .card-badges { margin-top: 6px; }
+        .details-wrapper { width: 100%; height: 100dvh; padding: 56px 18px calc(24px + env(safe-area-inset-bottom)); border-radius: 0; border-left: none; transform: translateY(100%); }
+        .details-wrapper:not(.hidden) { transform: translateY(0); }
+        .close-details-btn { top: calc(10px + env(safe-area-inset-top)); right: 12px; width: 44px; height: 44px; }
+        .modal { align-items: flex-end; }
+        .modal-content, .modal-content.large { width: 100%; max-width: none; max-height: 94dvh; padding: 56px 16px calc(20px + env(safe-area-inset-bottom)); border-radius: 22px 22px 0 0; transform: translateY(40px); transition: transform 0.3s ease-out; }
+        .modal:not(.hidden) .modal-content { transform: translateY(0); }
+        .modal-content > h2 { margin-top: 0; font-size: 1.25rem; }
+        .close-btn { top: 10px; right: 10px; width: 44px; height: 44px; font-size: 32px; }
+        .form-row { gap: 0; }
+        .form-row .form-group { min-width: 100%; }
+        .form-buttons { display: flex; gap: 10px; justify-content: flex-end; margin-top: 18px; padding-top: 14px; }
+        .form-buttons .action-btn { flex: 1; min-height: 46px; }
+        input[type="text"], input[type="password"], textarea, input[list] { font-size: 16px; }
+        .input-group-append { flex-wrap: wrap; }
+        .input-group-append .browse-btn { flex: 1; min-height: 44px; }
+        .permissions-fieldset { padding: 12px; }
+        .permission-item { min-height: 40px; }
+        #logs-container { overflow-x: auto; }
+        .logs-table { min-width: 560px; }
+        .logs-table th, .logs-table td { padding: 10px; font-size: 0.85rem; }
+        .user-item { flex-wrap: wrap; }
+        .login-container { height: 100dvh; padding: 16px; box-sizing: border-box; }
+        .login-box { padding: 28px 20px; }
+        .swal2-container { padding: 10px; }
+      }
+      @media (max-width: 768px) and (orientation: landscape) { .sidebar-btn .lbl { display: none; } .sidebar-footer { padding-top: 4px; } }
     </style>
 </head>
 <body>
@@ -307,6 +388,7 @@
 
     <div id="dashboard-layout" class="dashboard-layout hidden">
         <aside class="sidebar glass-panel">
+            <div class="sidebar-top">
             <div class="sidebar-header">
                 <h3><i class="fas fa-sitemap" style="color: var(--primary-accent-color);"></i> Sites</h3>
                 <button id="add-site-btn" class="sidebar-action-btn" title="Add New Site" style="display:none;">
@@ -320,12 +402,13 @@
             </div>
             <div id="sites-list" class="sites-list">
                 </div>
+            </div>
             <div class="sidebar-footer">
-                <button id="manage-users-btn" class="sidebar-btn" style="display: none;"><i class="fas fa-users-cog"></i> Manage Users</button>
-                <button type="button" class="sidebar-btn install-btn hidden"><i class="fas fa-download"></i> Install App</button>
-                <button type="button" id="archive-btn" class="sidebar-btn"><i class="fas fa-box-archive"></i> Archive <span id="archive-count"></span></button>
-                <button id="view-logs-btn" class="sidebar-btn"><i class="fas fa-history"></i> View Logs</button>
-                <button id="session-btn" class="sidebar-btn"><i class="fas fa-sign-in-alt"></i> Login</button>
+                <button id="manage-users-btn" class="sidebar-btn" style="display: none;"><i class="fas fa-users-cog"></i> <span class="lbl">Users</span></button>
+                <button type="button" class="sidebar-btn install-btn hidden"><i class="fas fa-download"></i> <span class="lbl">Install</span></button>
+                <button type="button" id="archive-btn" class="sidebar-btn"><i class="fas fa-box-archive"></i> <span class="lbl">Archive <span id="archive-count"></span></span></button>
+                <button id="view-logs-btn" class="sidebar-btn"><i class="fas fa-history"></i> <span class="lbl">Logs</span></button>
+                <button id="session-btn" class="sidebar-btn"><i class="fas fa-sign-in-alt"></i> <span class="lbl">Login</span></button>
                 <div id="current-user-info"></div>
             </div>
         </aside>
@@ -338,12 +421,12 @@
                         <i class="fas fa-file-import"></i> Import
                     </button>
                     <button id="export-btn" class="action-btn">
-                        <i class="fas fa-file-export"></i> Export
+                        <i class="fas fa-file-export"></i> <span class="lbl">Export</span>
                     </button>
                     <button id="add-account-btn" class="action-btn add-btn" disabled>
-                        <i class="fas fa-plus"></i> Add New Account
+                        <i class="fas fa-plus"></i> <span class="lbl">Add New Account</span>
                     </button>
-                    <button id="refresh-btn" class="action-btn"><i class="fas fa-sync"></i> Refresh</button>
+                    <button id="refresh-btn" class="action-btn"><i class="fas fa-sync"></i> <span class="lbl">Refresh</span></button>
                 </div>
             </header>
 
@@ -361,7 +444,7 @@
                       <div class="bulk-actions">
                         <input type="checkbox" id="select-all-checkbox" title="Select All" aria-label="Select all accounts" disabled style="transform: scale(1.3); cursor: pointer;">
                         <button id="delete-selected-btn" class="action-btn delete-btn" disabled>
-                            <i class="fas fa-trash-alt"></i> Delete Selected
+                            <i class="fas fa-trash-alt"></i> <span class="lbl">Delete Selected</span>
                         </button>
                     </div>
                 </div>
@@ -588,6 +671,12 @@
 
         const SUPABASE_URL = 'https://auurmvfaqkxaxowxoqkl.supabase.co';
         const SUPABASE_KEY = 'sb_publishable_X6uVU2L8LMTxShZNeRZ4QQ_YLBij_Vu';
+
+        const avatarFor = name => {
+            const letter = (String(name || '?').trim()[0] || '?').toUpperCase().replace(/[&<>"']/g, '?');
+            const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#007bff"/><stop offset="1" stop-color="#00c6ff"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><text x="32" y="43" font-family="Arial,sans-serif" font-size="30" font-weight="700" fill="#fff" text-anchor="middle">${letter}</text></svg>`;
+            return 'data:image/svg+xml,' + encodeURIComponent(svg);
+        };
 
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
@@ -826,6 +915,7 @@
                 currentAccounts = [];
                 document.getElementById('accounts-grid').innerHTML = '<p class="placeholder">Please select a site from the sidebar to view accounts.</p>';
             }
+            document.querySelector('.site-item.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
             const canAdd = !!(currentUser && currentUser.canAdd && currentSite && !term && !showArchive);
             document.getElementById('add-account-btn').disabled = !canAdd;
         }
@@ -859,11 +949,11 @@
             const currentUserInfo = document.getElementById('current-user-info');
             
             if (isLoggedIn) {
-                sessionBtn.innerHTML = `<i class="fas fa-sign-out-alt"></i> Logout`;
+                sessionBtn.innerHTML = `<i class="fas fa-sign-out-alt"></i> <span class="lbl">Logout</span>`;
                 sessionBtn.classList.add('logout');
                 currentUserInfo.textContent = `User: ${currentUser.name || currentUser.username}`;
             } else {
-                sessionBtn.innerHTML = `<i class="fas fa-sign-in-alt"></i> Login`;
+                sessionBtn.innerHTML = `<i class="fas fa-sign-in-alt"></i> <span class="lbl">Login</span>`;
                 sessionBtn.classList.remove('logout');
                 currentUserInfo.textContent = `Status: View-Only`;
             }
@@ -873,7 +963,7 @@
             document.getElementById('add-account-btn').style.display = perms.canAdd ? 'inline-flex' : 'none';
             document.getElementById('add-site-btn').style.display = perms.canAdd ? 'block' : 'none';
             document.getElementById('export-btn').style.display = isLoggedIn ? 'inline-flex' : 'none';
-            document.getElementById('manage-users-btn').style.display = perms.canManageUsers ? 'block' : 'none';
+            document.getElementById('manage-users-btn').style.display = perms.canManageUsers ? '' : 'none';
 
             document.querySelectorAll('.card-action-btn.edit').forEach(btn => btn.style.display = perms.canEdit ? 'flex' : 'none');
             document.querySelectorAll('.card-action-btn.move-copy').forEach(btn => btn.style.display = perms.canEdit ? 'flex' : 'none');
@@ -934,7 +1024,7 @@
                 card.className = 'account-card glass-panel';
                 card.dataset.id = account.id;
                 
-                let imgUrl = formatDriveLink(account.Image);
+                let imgUrl = account.Image && !String(account.Image).startsWith('file://') ? formatDriveLink(account.Image) : avatarFor(account.Name);
 
                 let actionsHtml = '';
                 if (canEdit || canDelete) {
@@ -962,7 +1052,7 @@
                     ${checkboxHtml}
                     ${actionsHtml}
                     <div class="account-card-header">
-                        <img src="${esc(imgUrl)}" alt="${esc(account.Name)}" class="account-card-image" loading="lazy" onerror="this.src='https://dummyimage.com/50x50/cccccc/000000.png&text=Err'">
+                        <img src="${esc(imgUrl)}" alt="${esc(account.Name)}" class="account-card-image" loading="lazy" onerror="this.onerror=null;this.src=avatarFor(this.alt)">
                         <div>
                             <h4>${esc(account.Name)}</h4>
                             <p><i class="fas fa-layer-group"></i> ${esc(account.Floor || 'N/A')}</p>
