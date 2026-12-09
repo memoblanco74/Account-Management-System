@@ -418,7 +418,7 @@
                     </div>
                 </div>
                 <div class="form-group">
-                    <label for="account-software-apps">Software (comma-separated):</label>
+                    <label for="account-software-apps">WFS Apps (comma-separated):</label>
                     <textarea id="account-software-apps" rows="3"></textarea>
                 </div>
                 <div class="form-group">
@@ -583,7 +583,7 @@
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
         const ACCOUNT_FIELD_MAP = { id: 'id', Site: 'site', Name: 'name', Floor: 'floor', Convention: 'convention', Image: 'image', ImageType: 'image_type', WindowsActivation: 'windows_activation', Domain: 'domain', SoftwareApps: 'software_apps', WFHApps: 'wfh_apps', KnowledgeLinks: 'knowledge_links', FloorPlanURLs: 'floor_plan_urls' };
-        const fromRow = r => Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [h, r[c] ?? '']));
+        const fromRow = r => Object.defineProperty(Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [h, r[c] ?? ''])), 'autoDevices', { value: r.auto_devices || 0 });
         const toRow = a => Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [c, a[h] || '']));
 
         async function post(path, body) {
@@ -945,6 +945,8 @@
                          </a>`;
              }).join('');
 
+             const autoNote = account.autoDevices ? `<div class="detail-item"><strong><i class="fas fa-rotate"></i> Apps source:</strong> <span>PDQ (${Number(account.autoDevices)} devices)</span></div>` : '';
+
              container.innerHTML = `
                 <h2>${esc(account.Name)}</h2>
                 <div class="detail-item"><strong><i class="fas fa-layer-group"></i> Floor:</strong> <span>${esc(account.Floor || 'N/A')}</span></div>
@@ -952,7 +954,8 @@
                 <div class="detail-item"><strong><i class="fas fa-image"></i> Image Type:</strong> <span>${esc(account.ImageType || 'N/A')}</span></div>
                 <div class="detail-item"><strong><i class="fab fa-windows"></i> Windows Activation:</strong> <span>${esc(account.WindowsActivation || 'N/A')}</span></div>
                 <div class="detail-item"><strong><i class="fas fa-network-wired"></i> Domain:</strong> <span>${esc(account.Domain || 'N/A')}</span></div>
-                <div class="detail-item"><strong><i class="fas fa-cogs"></i> Software:</strong><div class="software-tags">${createTagsHtml(account.SoftwareApps)}</div></div>
+                ${autoNote}
+                <div class="detail-item"><strong><i class="fas fa-cogs"></i> WFS Apps:</strong><div class="software-tags">${createTagsHtml(account.SoftwareApps)}</div></div>
                 <div class="detail-item"><strong><i class="fas fa-house-laptop"></i> WFH Apps:</strong><div class="software-tags">${createTagsHtml(account.WFHApps)}</div></div>
                 <div class="detail-item"><strong><i class="fas fa-book"></i> Knowledge Links:</strong><p>${esc(account.KnowledgeLinks || 'None')}</p></div>
                 
@@ -1065,6 +1068,13 @@
                     document.getElementById('account-knowledge-links').value = data.KnowledgeLinks;
                     document.getElementById('account-floor-plan-urls').value = data.FloorPlanURLs;
                 }
+                const auto = !!(mode !== 'add' && data.autoDevices);
+                ['account-software-apps', 'account-wfh-apps'].forEach(id => {
+                    const field = document.getElementById(id);
+                    field.readOnly = auto;
+                    field.title = auto ? 'Filled automatically from PDQ' : '';
+                    field.style.opacity = auto ? '0.7' : '';
+                });
             }
             modal.classList.remove('hidden');
         }

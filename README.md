@@ -6,3 +6,5 @@ Static app (`index.html`) hosted on GitHub Pages with Supabase as the backend.
 - `supabase/functions/acc-files`: image upload and browsing (Supabase Storage, `images/accounts`)
 
 Publish: Settings → Pages → Deploy from a branch → `main` / `(root)`
+
+supabase/accounts_software.sql fills WFS/WFH apps from the PDQ installed-apps tables (pg_cron job acc-software-refresh, every 10 minutes).

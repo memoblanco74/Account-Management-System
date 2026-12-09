@@ -43,7 +43,7 @@ declare
 begin
   return jsonb_build_object(
     'me', me,
-    'accounts', coalesce((select jsonb_agg(to_jsonb(a) order by a.name) from accounts a),'[]'::jsonb),
+    'accounts', coalesce((select jsonb_agg(to_jsonb(a) || jsonb_build_object('auto_devices', s.devices) order by a.name) from accounts a left join acc_software_auto s on s.account_id=a.id),'[]'::jsonb),
     'logs', coalesce((select jsonb_agg(jsonb_build_object('timestamp',l.created_at,'user',l.username,'action',l.action,'details',l.details) order by l.created_at desc)
                       from (select * from accountlogs order by created_at desc limit 500) l),'[]'::jsonb),
     'users', case when (me->>'canManageUsers')::boolean then
