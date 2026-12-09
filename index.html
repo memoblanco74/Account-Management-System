@@ -1,0 +1,1419 @@
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Advanced Account Management System</title>
+    <link rel="icon" href="https://i.ibb.co/8gL0jmF3/web.png">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.css"/>
+    
+    <style>
+      :root {
+        --text-color: #333;
+        --header-color: #2c3e50;
+        --sub-header-color: #34495e;
+        --primary-accent-color: #007bff;
+        --primary-accent-hover: #0056b3;
+        --fancy-grad-1: #007bff;
+        --fancy-grad-2: #00c6ff;
+        --input-bg-color: rgba(255, 255, 255, 0.8);
+        --input-border-color: rgba(0, 0, 0, 0.1);
+        --input-focus-shadow: rgba(0, 123, 255, 0.25);
+        --success-color: #28a745;
+        --danger-color: #dc3545;
+        --warning-color: #ffc107;
+        --secondary-color: #6c757d;
+        --text-muted: #6c757d;
+        --dynamic-bg: linear-gradient(-45deg, #f4f7f6, #e3eeff, #e0c3fc, #8ec5fc);
+        --glass-bg: rgba(255, 255, 255, 0.75);
+        --glass-border: rgba(255, 255, 255, 0.5);
+        --glass-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.07);
+        --glass-hover: rgba(255, 255, 255, 0.9);
+      }
+      [data-theme="dark"] {
+        --text-color: #e0e0e0;
+        --header-color: #f5f5f5;
+        --sub-header-color: #e0e0e0;
+        --primary-accent-color: #0d8eff;
+        --primary-accent-hover: #3aa1ff;
+        --fancy-grad-1: #3aa1ff;
+        --fancy-grad-2: #00e5ff;
+        --input-bg-color: rgba(0, 0, 0, 0.4);
+        --input-border-color: rgba(255, 255, 255, 0.1);
+        --input-focus-shadow: rgba(13, 142, 255, 0.35);
+        --warning-color: #f3c322;
+        --secondary-color: #8f969c;
+        --text-muted: #a0aab2;
+        --dynamic-bg: linear-gradient(-45deg, #1a1a2e, #16213e, #0f3460, #1a1a2e);
+        --glass-bg: rgba(20, 20, 20, 0.7);
+        --glass-border: rgba(255, 255, 255, 0.08);
+        --glass-shadow: 0 8px 32px 0 rgba(0, 0, 0, 0.4);
+        --glass-hover: rgba(40, 40, 40, 0.8);
+      }
+      body { 
+          font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+          background: var(--dynamic-bg);
+          background-size: 400% 400%;
+          animation: gradientBG 15s ease infinite;
+          color: var(--text-color); 
+          margin: 0; 
+          transition: color 0.3s; 
+          min-height: 100vh;
+      }
+      @keyframes gradientBG {
+          0% { background-position: 0% 50%; }
+          50% { background-position: 100% 50%; }
+          100% { background-position: 0% 50%; }
+      }
+      ::-webkit-scrollbar { width: 8px; height: 8px; }
+      ::-webkit-scrollbar-track { background: rgba(0,0,0,0.05); }
+      ::-webkit-scrollbar-thumb { background-color: var(--primary-accent-color); border-radius: 10px; }
+      .hidden { display: none !important; }
+      :focus-visible { outline: none; box-shadow: 0 0 0 3px var(--input-focus-shadow); border-radius: 4px; }
+      .glass-panel {
+          background: var(--glass-bg);
+          backdrop-filter: blur(16px);
+          -webkit-backdrop-filter: blur(16px);
+          border: 1px solid var(--glass-border);
+          box-shadow: var(--glass-shadow);
+      }
+      .swal2-popup {
+          background: var(--glass-bg) !important;
+          backdrop-filter: blur(16px) !important;
+          -webkit-backdrop-filter: blur(16px) !important;
+          color: var(--text-color) !important;
+          border: 1px solid var(--glass-border) !important;
+          border-radius: 16px !important;
+          box-shadow: var(--glass-shadow) !important;
+      }
+      .swal2-title { color: var(--header-color) !important; }
+      .swal2-html-container, .swal2-content { color: var(--text-color) !important; }
+      .swal2-input {
+          background-color: var(--input-bg-color) !important;
+          color: var(--text-color) !important;
+          border: 1px solid var(--input-border-color) !important;
+          box-shadow: none !important; 
+          border-radius: 8px !important;
+      }
+      .swal2-input:focus { border-color: var(--primary-accent-color) !important; box-shadow: 0 0 0 3px var(--input-focus-shadow) !important; }
+      .swal2-confirm { background: linear-gradient(45deg, var(--fancy-grad-1), var(--fancy-grad-2)) !important; border-radius: 8px !important;}
+      .swal2-cancel { background-color: var(--secondary-color) !important; border-radius: 8px !important;}
+      .login-container { display: flex; justify-content: center; align-items: center; width: 100vw; height: 100vh; position: absolute; top:0; left:0; z-index: 10; }
+      .login-box { padding: 40px; border-radius: 20px; width: 100%; max-width: 400px; text-align: center; }
+      .login-box h2 { margin-top: 0; margin-bottom: 10px; color: var(--header-color); }
+      .login-box p { margin-bottom: 25px; color: var(--text-muted); }
+      .login-error-message { color: var(--danger-color); background-color: rgba(220, 53, 69, 0.1); border: 1px solid rgba(220, 53, 69, 0.3); padding: 10px; border-radius: 8px; margin-bottom: 15px; font-size: 0.9rem; backdrop-filter: blur(4px); }
+      button, .action-btn, .sidebar-btn, .login-btn, .browse-btn, .card-action-btn, .site-item {
+          position: relative;
+          overflow: hidden;
+      }
+      .action-btn { padding: 12px 20px; font-size: 1rem; font-weight: 600; border: none; border-radius: 10px; cursor: pointer; transition: all 0.3s ease; color: white; display: inline-flex; align-items: center; justify-content: center; gap: 8px; text-shadow: 0 1px 2px rgba(0,0,0,0.2); }
+      .action-btn:hover:not(:disabled) { transform: translateY(-3px); box-shadow: 0 6px 15px rgba(0,0,0,0.2); }
+      .action-btn:disabled { background-color: var(--secondary-color) !important; opacity: 0.5; cursor: not-allowed; transform: none; box-shadow: none; }
+      .login-btn, .add-btn { background: linear-gradient(45deg, var(--fancy-grad-1), var(--fancy-grad-2)); }
+      .delete-btn { background: linear-gradient(45deg, #ff416c, #ff4b2b); }
+      #export-btn { background: linear-gradient(45deg, #11998e, #38ef7d); }
+      #refresh-btn { background-color: var(--secondary-color); }
+      .ripple {
+          position: absolute;
+          border-radius: 50%;
+          transform: scale(0);
+          animation: ripple-anim 0.6s linear;
+          background-color: rgba(255, 255, 255, 0.4);
+          pointer-events: none;
+      }
+      .sidebar-btn .ripple, .card-action-btn .ripple, .browse-btn .ripple, .site-item .ripple { background-color: rgba(0, 0, 0, 0.1); }
+      [data-theme="dark"] .sidebar-btn .ripple, [data-theme="dark"] .card-action-btn .ripple { background-color: rgba(255, 255, 255, 0.2); }
+      @keyframes ripple-anim { to { transform: scale(4); opacity: 0; } }
+      .dashboard-layout { display: flex; height: 100vh; overflow: hidden; }
+      .sidebar { width: 280px; padding: 20px; display: flex; flex-direction: column; z-index: 10; border-right: 1px solid var(--glass-border); border-radius: 0 20px 20px 0; margin-right: 10px; }
+      .sidebar-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 25px; padding-bottom: 15px; border-bottom: 1px solid var(--glass-border); }
+      .sidebar-header h3 { margin: 0; font-size: 1.2rem; color: var(--header-color); display: flex; align-items: center; gap: 10px; flex-grow: 1; }
+      .sidebar-action-btn { background: none; border: none; color: var(--header-color); cursor: pointer; font-size: 1.2rem; margin-left: auto; margin-right: 10px; padding: 5px; transition: transform 0.3s; }
+      .sidebar-action-btn:hover { color: var(--primary-accent-color); transform: scale(1.1); }
+      .sites-list { overflow-y: auto; flex-grow: 1; padding-right: 5px; }
+      .site-item { padding: 12px 15px; margin-bottom: 8px; border-radius: 10px; cursor: pointer; font-weight: 500; transition: all 0.3s; display: flex; align-items: center; color: var(--text-color); border: 1px solid transparent; }
+      .site-item:hover { background: var(--glass-hover); border-color: var(--glass-border); transform: translateX(5px); }
+      .site-item.active { background: linear-gradient(45deg, var(--fancy-grad-1), var(--fancy-grad-2)); color: white; font-weight: 600; box-shadow: 0 4px 15px rgba(0, 123, 255, 0.4); border-color: transparent; }
+      .site-item .fas { margin-right: 10px; }
+      .sidebar-footer { margin-top: auto; padding-top: 15px; border-top: 1px solid var(--glass-border); }
+      .sidebar-btn { display: block; width: 100%; text-align: left; padding: 12px 15px; margin-bottom: 8px; border-radius: 10px; background: transparent; border: 1px solid transparent; color: var(--text-color); font-size: 1rem; font-family: inherit; cursor: pointer; transition: all 0.3s; }
+      .sidebar-btn:hover { background: var(--glass-hover); border-color: var(--glass-border); transform: translateX(5px); }
+      .sidebar-btn.logout { color: var(--danger-color); }
+      .sidebar-btn.logout:hover { background: rgba(220, 53, 69, 0.1); border-color: rgba(220, 53, 69, 0.3); }
+      .sidebar-btn .fas { margin-right: 10px; width: 20px; text-align: center; }
+      #current-user-info { text-align: center; font-size: 0.85rem; color: var(--text-muted); padding: 10px 0; font-weight: 600; }
+      .main-content { flex-grow: 1; padding: 30px; overflow-y: auto; position: relative; scroll-behavior: smooth; }
+      .main-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px; }
+      #main-title { 
+          margin: 0; font-size: 2.2rem; 
+          background: linear-gradient(45deg, var(--fancy-grad-1), var(--fancy-grad-2));
+          -webkit-background-clip: text;
+          -webkit-text-fill-color: transparent;
+          font-weight: 800;
+          letter-spacing: -0.5px;
+      }
+      .header-buttons { display: flex; gap: 10px; flex-wrap: wrap; }
+      .accounts-toolbar { display: flex; gap: 15px; margin-bottom: 25px; padding: 15px 20px; border-radius: 16px; align-items: center; flex-wrap: wrap; }
+      .search-box { position: relative; flex-grow: 1; min-width: 200px; }
+      .search-box .fa-search { position: absolute; top: 50%; left: 15px; transform: translateY(-50%); color: var(--secondary-color); }
+      #search-input { width: 100%; box-sizing: border-box; padding: 12px 15px 12px 40px; border: 1px solid var(--glass-border); border-radius: 30px; font-size: 1rem; background-color: var(--input-bg-color); color: var(--text-color); transition: all 0.3s ease; backdrop-filter: blur(5px); }
+      #search-input:focus { border-color: var(--primary-accent-color); box-shadow: 0 0 0 4px var(--input-focus-shadow); background: var(--glass-bg); }
+      .sort-buttons button, .bulk-actions button { background: var(--input-bg-color); border: 1px solid var(--glass-border); color: var(--text-color); padding: 10px 15px; border-radius: 10px; cursor: pointer; transition: all .3s; backdrop-filter: blur(5px); }
+      .sort-buttons button:hover, .bulk-actions button:hover:not(:disabled) { background: var(--primary-accent-color); color: white; border-color: var(--primary-accent-color); transform: translateY(-2px); }
+      .bulk-actions { display: flex; align-items: center; gap: 10px; border-left: 1px solid var(--glass-border); padding-left: 15px; }
+      .accounts-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 25px; padding-bottom: 30px; }
+      .account-card { border-radius: 16px; padding: 25px; transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); cursor: pointer; position: relative; border-left: 5px solid var(--primary-accent-color); }
+      .account-card:hover { transform: translateY(-8px) scale(1.02); box-shadow: 0 15px 35px rgba(0,0,0,0.15); border-color: var(--fancy-grad-2); }
+      .account-card-header { display: flex; align-items: center; margin-bottom: 15px; }
+      .account-card-image { width: 55px; height: 55px; border-radius: 50%; object-fit: cover; margin-right: 15px; border: 3px solid transparent; background: linear-gradient(white, white) padding-box, linear-gradient(45deg, var(--fancy-grad-1), var(--fancy-grad-2)) border-box; }
+      .account-card h4 { margin: 0; font-size: 1.15rem; flex-grow: 1; word-break: break-word; color: var(--header-color); font-weight: 700;}
+      .account-card p { margin: 5px 0 0; color: var(--text-muted); font-size: 0.9rem; }
+      .account-card p .fas { margin-right: 5px; color: var(--primary-accent-color); }
+      .account-card-actions { position: absolute; top: 15px; right: 15px; display: flex; gap: 8px; opacity: 0; visibility: hidden; transform: translateY(-10px); transition: all 0.3s ease; }
+      .account-card:hover .account-card-actions { opacity: 1; visibility: visible; transform: translateY(0); }
+      .card-action-btn { background: var(--input-bg-color); border: 1px solid var(--glass-border); color: var(--secondary-color); cursor: pointer; font-size: 0.9rem; width: 32px; height: 32px; border-radius: 50%; display: flex; justify-content: center; align-items: center; transition: all .3s; }
+      .card-action-btn.edit:hover { color: white; background: var(--warning-color); border-color: var(--warning-color); transform: scale(1.1) rotate(5deg); }
+      .card-action-btn.delete:hover { color: white; background: var(--danger-color); border-color: var(--danger-color); transform: scale(1.1) rotate(-5deg); }
+      .card-action-btn.move-copy:hover { color: white; background: #3498db; border-color: #3498db; transform: scale(1.1); }
+      .account-card-checkbox { position: absolute; top: 20px; left: 20px; transform: scale(1.3); z-index: 2; cursor: pointer; accent-color: var(--primary-accent-color);}
+      .details-wrapper { position: fixed; top: 0; right: 0; width: 450px; height: 100vh; z-index: 100; transform: translateX(100%); transition: transform 0.5s cubic-bezier(0.4, 0, 0.2, 1); overflow-y: auto; padding: 40px; box-sizing: border-box; border-left: 1px solid var(--glass-border); border-radius: 30px 0 0 30px;}
+      .details-wrapper:not(.hidden) { transform: translateX(0); }
+      .close-details-btn { position: absolute; top: 25px; right: 25px; background: rgba(0,0,0,0.05); border: none; font-size: 1.5rem; width: 40px; height: 40px; border-radius: 50%; color: var(--secondary-color); cursor: pointer; transition: all 0.3s; display: flex; align-items: center; justify-content: center;}
+      .close-details-btn:hover { background: var(--danger-color); color: white; transform: rotate(90deg); }
+      #account-details-container h2 { font-size: 2rem; margin-top: 20px; margin-bottom: 25px; display: flex; align-items: center; word-break: break-word; color: var(--primary-accent-color); }
+      .detail-item { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px solid var(--glass-border); }
+      .detail-item strong { display: block; color: var(--header-color); margin-bottom: 8px; font-size: 0.95rem; text-transform: uppercase; letter-spacing: 0.5px; font-weight: 700;}
+      .detail-item span, .detail-item a { word-wrap: break-word; color: var(--text-color); font-size: 1.05rem; }
+      .detail-item a { text-decoration: none; color: var(--primary-accent-color); font-weight: 500;}
+      .detail-item a:hover { text-decoration: underline; }
+      .software-tags { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+      .software-tag { background: rgba(0, 123, 255, 0.1); color: var(--primary-accent-color); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; border: 1px solid rgba(0, 123, 255, 0.2); font-weight: 600; backdrop-filter: blur(4px); }
+      .floor-plans-gallery { display: grid; grid-template-columns: repeat(auto-fill, minmax(110px, 1fr)); gap: 12px; margin-top: 10px; }
+      .floor-plans-gallery img { width: 100%; height: 110px; object-fit: cover; border-radius: 12px; cursor: pointer; transition: all 0.3s; border: 2px solid transparent; }
+      .floor-plans-gallery img:hover { transform: scale(1.08); border-color: var(--primary-accent-color); box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+      .modal { 
+          position: fixed; z-index: 2000; left: 0; top: 0; width: 100vw; height: 100vh; 
+          background-color: rgba(0, 0, 0, 0.4); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+          display: flex; justify-content: center; align-items: center; 
+          opacity: 0; visibility: hidden; transition: all 0.3s ease; 
+      }
+      .modal:not(.hidden) { opacity: 1; visibility: visible; }
+      .modal-content { 
+          padding: 40px; border-radius: 24px; width: 90%; max-width: 700px; position: relative; 
+          transform: translateY(-30px) scale(0.95); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+          max-height: 90vh; overflow-y: auto; 
+      }
+      .modal-content.large { max-width: 1000px; }
+      .modal:not(.hidden) .modal-content { transform: translateY(0) scale(1); }
+      .close-btn { position: absolute; top: 20px; right: 25px; font-size: 28px; font-weight: bold; color: var(--secondary-color); cursor: pointer; transition: color 0.2s; width: 30px; height: 30px; display: flex; justify-content: center; align-items: center; border-radius: 50%; }
+      .close-btn:hover { color: var(--danger-color); background: rgba(220, 53, 69, 0.1); }
+      #modal-title { margin-top: 0; color: var(--header-color); font-size: 1.8rem; border-bottom: 2px solid var(--glass-border); padding-bottom: 15px; margin-bottom: 25px;}
+      .form-group { margin-bottom: 20px; }
+      .form-row { display: flex; gap: 20px; flex-wrap: wrap; }
+      .form-row .form-group { flex: 1; min-width: 200px; }
+      label { display: block; margin-bottom: 8px; font-weight: 600; text-align: left; color: var(--header-color); }
+      input[type="text"], input[type="password"], input[type="file"], textarea, input[list] { width: 100%; padding: 14px; border: 1px solid var(--input-border-color); border-radius: 10px; font-size: 1rem; background-color: var(--input-bg-color); color: var(--text-color); box-sizing: border-box; transition: all 0.3s; backdrop-filter: blur(4px); }
+      input:focus, textarea:focus, input[list]:focus, input[type="password"]:focus { outline: none; border-color: var(--primary-accent-color); box-shadow: 0 0 0 4px var(--input-focus-shadow); background: var(--glass-bg);}
+      .form-buttons { text-align: right; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border); }
+      .logs-table { width: 100%; border-collapse: separate; border-spacing: 0; margin-top: 20px; border-radius: 12px; overflow: hidden; border: 1px solid var(--glass-border); }
+      .logs-table th, .logs-table td { padding: 15px; text-align: left; border-bottom: 1px solid var(--glass-border); }
+      .logs-table th { background-color: rgba(0,0,0,0.05); font-weight: 700; color: var(--header-color); }
+      .logs-table tbody tr:last-child td { border-bottom: none; }
+      .logs-table tbody tr:hover { background-color: rgba(255,255,255,0.1); }
+      .user-management-layout { display: flex; gap: 30px; }
+      .users-list-container { flex: 1; max-height: 60vh; overflow-y: auto; border-right: 1px solid var(--glass-border); padding-right: 30px; }
+      .user-form-container { flex: 1; }
+      .user-item { display: flex; justify-content: space-between; align-items: center; padding: 15px 20px; border-radius: 12px; margin-bottom: 12px; border: 1px solid var(--glass-border); transition: transform 0.2s; }
+      .user-item:hover { transform: translateX(5px); background: var(--glass-hover); }
+      .user-item-info h4 { margin: 0; font-size: 1.1rem; color: var(--primary-accent-color); }
+      .user-item-info p { margin: 5px 0 0; font-size: 0.85rem; color: var(--text-muted); }
+      .user-item-actions button { background: var(--input-bg-color); border: 1px solid var(--glass-border); cursor: pointer; font-size: 1rem; margin-left: 10px; color: var(--secondary-color); transition: all 0.3s; width: 35px; height: 35px; border-radius: 50%; }
+      .user-item-actions button.edit:hover { color: white; background: var(--warning-color); border-color: var(--warning-color); transform: rotate(15deg);}
+      .user-item-actions button.delete:hover { color: white; background: var(--danger-color); border-color: var(--danger-color); transform: rotate(-15deg);}
+      .permissions-fieldset { border: 1px solid var(--glass-border); border-radius: 12px; padding: 20px; margin-top: 20px; background: rgba(0,0,0,0.02); }
+      .permissions-fieldset legend { padding: 0 15px; font-weight: 700; color: var(--primary-accent-color); font-size: 1.1rem; }
+      .permission-item { display: flex; align-items: center; margin-bottom: 12px; }
+      .permission-item input[type="checkbox"] { width: 20px; height: 20px; margin-right: 12px; cursor: pointer; accent-color: var(--primary-accent-color); }
+      .permission-item label { margin-bottom: 0; font-weight: 500; cursor: pointer; }
+      .placeholder { color: var(--text-muted); text-align: center; padding: 60px 20px; font-size: 1.2rem; width: 100%; grid-column: 1 / -1; background: rgba(0,0,0,0.02); border-radius: 16px; border: 2px dashed var(--glass-border); }
+      .theme-switcher-container { display: flex; align-items: center; gap: 10px; color: var(--text-color); background: rgba(0,0,0,0.05); padding: 5px 12px; border-radius: 20px; border: 1px solid var(--glass-border); }
+      .theme-switcher { appearance: none; width: 44px; height: 22px; background-color: rgba(0,0,0,0.2); border-radius: 11px; position: relative; cursor: pointer; margin: 0; transition: background 0.3s; }
+      .theme-switcher::before { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background-color: white; top: 2px; left: 2px; transition: transform .3s cubic-bezier(0.4, 0.0, 0.2, 1); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
+      .theme-switcher:checked { background-color: var(--primary-accent-color); }
+      .theme-switcher:checked::before { transform: translateX(22px); }
+      .input-group-append { display: flex; gap: 10px; margin-top: 10px; }
+      .browse-btn { padding: 10px 15px; font-size: 0.95rem; background: var(--input-bg-color); border: 1px solid var(--glass-border); color: var(--text-color); border-radius: 10px; cursor: pointer; display: flex; align-items: center; gap: 8px; transition: all 0.3s; font-weight: 600; backdrop-filter: blur(4px); }
+      .browse-btn:hover { background: var(--primary-accent-color); color: white; border-color: var(--primary-accent-color); transform: translateY(-2px); box-shadow: 0 4px 10px rgba(0,123,255,0.3); }
+      #loading-overlay { position: fixed; top:0; left:0; width:100vw; height:100vh; background: rgba(0,0,0,0.7); backdrop-filter: blur(10px); z-index: 3000; display: flex; justify-content: center; align-items: center; flex-direction: column; color: white; font-weight: bold; font-size: 1.2rem; }
+      .spinner { border: 4px solid rgba(255,255,255,0.1); border-top: 4px solid var(--fancy-grad-2); border-radius: 50%; width: 60px; height: 60px; animation: spin 1s linear infinite; box-shadow: 0 0 15px var(--fancy-grad-1); }
+      @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+      @media (max-width: 992px) { .dashboard-layout { flex-direction: column; height: auto; min-height: 100vh; overflow: auto;} .sidebar { width: 100%; height: auto; padding: 20px; box-sizing: border-box; border-right: none; border-bottom: 1px solid var(--glass-border); border-radius: 0; margin-right:0;} .main-content { padding: 20px; } .details-wrapper { width: 100%; border-radius: 0;} .bulk-actions { border-left: none; padding-left: 0; } .user-management-layout { flex-direction: column; } .users-list-container { border-right: none; padding-right: 0; border-bottom: 1px solid var(--glass-border); padding-bottom: 20px; margin-bottom: 20px; } }
+      @media (max-width: 768px) { .main-header { flex-direction: column; align-items: flex-start; } .header-buttons { width: 100%; } .accounts-toolbar { flex-direction: column; align-items: stretch; } #account-details-container h2 { font-size: 1.5rem; } }
+      @media print {
+        body * { visibility: hidden; }
+        .fancybox__container, .fancybox__container * { visibility: visible; }
+        .fancybox__container { position: fixed; left: 0; top: 0; width: 100%; height: 100%; background: white !important; z-index: 99999; }
+        .fancybox__toolbar, .fancybox__nav, .fancybox__thumbs, .fancybox__footer { display: none !important; }
+        .fancybox__content img { max-width: 100% !important; height: auto !important; object-fit: contain; box-shadow: none !important; }
+      }
+    </style>
+</head>
+<body>
+    
+    <div id="loading-overlay">
+        <div class="spinner"></div>
+        <p style="margin-top: 20px; letter-spacing: 1px;">Connecting to Database...</p>
+    </div>
+
+    <div id="login-container" class="login-container hidden">
+        <div class="login-box glass-panel">
+            <h2 id="login-title"><i class="fas fa-shield-alt" style="color: var(--primary-accent-color);"></i> System Access</h2>
+            <p id="login-message">Please enter your credentials.</p>
+            <button id="initial-import-btn" class="action-btn hidden" style="background-color: #3498db; width: 100%; display:none;">
+                <i class="fas fa-file-import"></i> Import Initial Excel File
+            </button>
+            <form id="login-form">
+                <p id="login-error" class="login-error-message hidden">Invalid username or password.</p>
+                <div class="form-group">
+                    <label for="username">Username:</label>
+                    <input type="text" id="username" autocomplete="username" required>
+                </div>
+                <div class="form-group">
+                    <label for="password">Password:</label>
+                    <input type="password" id="password" autocomplete="current-password" required>
+                </div>
+                <button type="submit" class="action-btn login-btn">Login <i class="fas fa-sign-in-alt" style="margin-left: 5px;"></i></button>
+            </form>
+             
+        </div>
+    </div>
+
+
+    <div id="dashboard-layout" class="dashboard-layout hidden">
+        <aside class="sidebar glass-panel">
+            <div class="sidebar-header">
+                <h3><i class="fas fa-sitemap" style="color: var(--primary-accent-color);"></i> Sites</h3>
+                <button id="add-site-btn" class="sidebar-action-btn" title="Add New Site" style="display:none;">
+                    <i class="fas fa-plus-circle"></i>
+                </button>
+                <div class="theme-switcher-container">
+                    <i class="fas fa-sun" style="font-size: 0.9em; color: #f39c12;"></i>
+                    <input type="checkbox" id="theme-switcher" class="theme-switcher" aria-label="Toggle Dark Mode">
+                    <i class="fas fa-moon" style="font-size: 0.9em; color: #3498db;"></i>
+                </div>
+            </div>
+            <div id="sites-list" class="sites-list">
+                </div>
+            <div class="sidebar-footer">
+                <button id="manage-users-btn" class="sidebar-btn" style="display: none;"><i class="fas fa-users-cog"></i> Manage Users</button>
+                <button id="view-logs-btn" class="sidebar-btn"><i class="fas fa-history"></i> View Logs</button>
+                <button id="session-btn" class="sidebar-btn"><i class="fas fa-sign-in-alt"></i> Login</button>
+                <div id="current-user-info"></div>
+            </div>
+        </aside>
+
+        <main class="main-content">
+            <header class="main-header">
+                <h1 id="main-title">Dashboard</h1>
+                <div class="header-buttons"> 
+                    <button id="import-btn" class="action-btn hidden" style="background-color: #3498db; display:none;">
+                        <i class="fas fa-file-import"></i> Import
+                    </button>
+                    <button id="export-btn" class="action-btn">
+                        <i class="fas fa-file-export"></i> Export
+                    </button>
+                    <button id="add-account-btn" class="action-btn add-btn" disabled>
+                        <i class="fas fa-plus"></i> Add New Account
+                    </button>
+                    <button id="refresh-btn" class="action-btn"><i class="fas fa-sync"></i> Refresh</button>
+                </div>
+            </header>
+
+            <section id="accounts-container" class="accounts-container" aria-labelledby="main-title">
+                <div class="accounts-toolbar glass-panel">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="search-input" placeholder="Search for an account..." disabled>
+                    </div>
+                    <div class="sort-buttons">
+                        <span style="color: var(--text-muted); font-weight: 600; margin-right: 5px;">Sort:</span>
+                        <button id="sort-asc-btn" title="Sort Ascending" aria-label="Sort Ascending" disabled><i class="fas fa-arrow-down-a-z"></i></button>
+                        <button id="sort-desc-btn" title="Sort Descending" aria-label="Sort Descending" disabled><i class="fas fa-arrow-up-z-a"></i></button>
+                    </div>
+                      <div class="bulk-actions">
+                        <input type="checkbox" id="select-all-checkbox" title="Select All" aria-label="Select all accounts" disabled style="transform: scale(1.3); cursor: pointer;">
+                        <button id="delete-selected-btn" class="action-btn delete-btn" disabled>
+                            <i class="fas fa-trash-alt"></i> Delete Selected
+                        </button>
+                    </div>
+                </div>
+                <div id="accounts-grid" class="accounts-grid">
+                    <p class="placeholder">Please select a site from the sidebar to view accounts.</p>
+                </div>
+            </section>
+
+            <div id="account-details-wrapper" class="details-wrapper glass-panel hidden">
+                 <button class="close-details-btn" aria-label="Close details panel"><i class="fas fa-times"></i></button>
+                 <div id="account-details-container"></div>
+            </div>
+        </main>
+    </div>
+
+    <div id="account-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" aria-label="Close modal">×</span>
+            <h2 id="modal-title"></h2>
+            <form id="account-form" novalidate>
+                <input type="hidden" id="account-id">
+                
+                <div class="form-group">
+                    <label for="account-name">Name:</label>
+                    <input type="text" id="account-name" required>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="account-image">Avatar Image URL:</label>
+                        <input type="text" id="account-image" placeholder="https://example.com/image.png">
+                    </div>
+                    <div class="form-group">
+                        <label for="account-image-type">Image Type:</label>
+                        <input list="image-type-options" id="account-image-type" placeholder="Select or type..." required>
+                        <datalist id="image-type-options">
+                            <option value="Group Image"></option>
+                            <option value="Non-Group Image"></option>
+                            <option value="Client Image"></option>
+                            <option value="Cairo Image"></option>
+                        </datalist>
+                    </div>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="account-floor">Floor:</label>
+                        <input type="text" id="account-floor" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="account-convention">Convention:</label>
+                        <input type="text" id="account-convention" required>
+                    </div>
+                </div>
+                 <div class="form-row">
+                    <div class="form-group">
+                        <label for="account-windows-activation">Windows Activation:</label>
+                        <input type="text" id="account-windows-activation" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="account-domain">Domain:</label>
+                        <input type="text" id="account-domain" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="account-software-apps">Software (comma-separated):</label>
+                    <textarea id="account-software-apps" rows="3"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="account-wfh-apps">WFH Apps (comma-separated):</label>
+                    <textarea id="account-wfh-apps" rows="3"></textarea>
+                </div>
+                 <div class="form-group">
+                    <label for="account-knowledge-links">Knowledge Links (URLs, comma-separated):</label>
+                    <textarea id="account-knowledge-links" rows="2" placeholder="e.g. file://server/share/install.msg"></textarea>
+                </div>
+                
+                <div class="form-group">
+                    <label for="account-floor-plan-urls">Floor Plan URLs (comma-separated):</label>
+                    <textarea id="account-floor-plan-urls" rows="2" placeholder="e.g. https://example.com/plan1.png"></textarea>
+                    <div class="input-group-append">
+                        <input type="file" id="local-upload-input" accept="image/png,image/jpeg,image/gif,image/webp" hidden onchange="handleLocalFileSelect(this)">
+                        <button type="button" class="browse-btn" onclick="document.getElementById('local-upload-input').click()">
+                            <i class="fas fa-upload"></i> Upload Local
+                        </button>
+                        <button type="button" class="browse-btn" onclick="openDriveBrowser()">
+                            <i class="fas fa-images"></i> Select Image
+                        </button>
+                    </div>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" id="save-btn" class="action-btn add-btn"><i class="fas fa-save"></i> Save Changes</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="move-copy-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="document.getElementById('move-copy-modal').classList.add('hidden')">×</span>
+            <h2 style="color: var(--header-color); border-bottom: 2px solid var(--glass-border); padding-bottom: 15px;"><i class="fas fa-exchange-alt"></i> Move or Copy</h2>
+            <form id="move-copy-form">
+                <input type="hidden" id="mc-account-id">
+                <p id="mc-account-name" style="font-weight:bold; color:var(--primary-accent-color); font-size: 1.2rem;"></p>
+                
+                <div class="form-group">
+                    <label>Action Type:</label>
+                    <div style="display: flex; gap: 20px; margin-top: 15px; background: rgba(0,0,0,0.02); padding: 15px; border-radius: 10px; border: 1px solid var(--glass-border);">
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="radio" id="action-move" name="mc-action" value="move" checked style="width: auto; margin:0;">
+                            <label for="action-move" style="display:inline; font-weight:normal; margin:0;">Move (Cut & Paste)</label>
+                        </div>
+                        <div style="display: flex; align-items: center; gap: 8px;">
+                            <input type="radio" id="action-copy" name="mc-action" value="copy" style="width: auto; margin:0;">
+                            <label for="action-copy" style="display:inline; font-weight:normal; margin:0;">Copy (Duplicate)</label>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="mc-target-site">Target Site:</label>
+                    <input list="sites-datalist" id="mc-target-site" placeholder="Select or type new site name..." required>
+                    <datalist id="sites-datalist">
+                    </datalist>
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="action-btn" style="background: linear-gradient(45deg, #f39c12, #d35400);">
+                        <i class="fas fa-check"></i> Process
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="drive-browser-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="document.getElementById('drive-browser-modal').classList.add('hidden')">×</span>
+            <h2 id="drive-browser-title" style="color: var(--header-color); border-bottom: 2px solid var(--glass-border); padding-bottom: 15px;"><i class="fas fa-images"></i> Image Browser</h2>
+            <div id="drive-browser-content">
+                <div class="spinner" style="margin: 30px auto;"></div>
+            </div>
+        </div>
+    </div>
+
+    <div id="logs-modal" class="modal hidden">
+        <div class="modal-content large glass-panel">
+            <span class="close-btn" aria-label="Close modal">×</span>
+            <h2 style="color: var(--header-color); border-bottom: 2px solid var(--glass-border); padding-bottom: 15px;"><i class="fas fa-history"></i> Activity Logs</h2>
+            <div id="logs-container">
+                </div>
+        </div>
+    </div>
+
+    <div id="user-management-modal" class="modal hidden">
+        <div class="modal-content large glass-panel">
+            <span class="close-btn" aria-label="Close modal">×</span>
+            <h2 style="color: var(--header-color); border-bottom: 2px solid var(--glass-border); padding-bottom: 15px;"><i class="fas fa-users-cog"></i> User Management</h2>
+            <div class="user-management-layout">
+                <div id="users-list-container" class="users-list-container">
+                    </div>
+                <div class="user-form-container">
+                    <h3 id="user-form-title" style="color: var(--primary-accent-color);">Add New User</h3>
+                    <form id="user-form">
+                        <input type="hidden" id="user-form-username-original">
+                        <div class="form-group">
+                            <label for="user-username">Username:</label>
+                            <input type="text" id="user-username" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="user-name">Name (Comment):</label>
+                            <input type="text" id="user-name" placeholder="User Display Name">
+                        </div>
+                        <div class="form-group">
+                            <label for="user-password">Password:</label>
+                            <input type="password" id="user-password" placeholder="Leave blank to keep unchanged">
+                        </div>
+                        <fieldset class="permissions-fieldset">
+                            <legend>Permissions</legend>
+                            <div class="permission-item">
+                                <input type="checkbox" id="perm-canAdd">
+                                <label for="perm-canAdd">Add Accounts</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="perm-canEdit">
+                                <label for="perm-canEdit">Edit Accounts</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="perm-canDelete">
+                                <label for="perm-canDelete">Delete Accounts</label>
+                            </div>
+                            <div class="permission-item">
+                                <input type="checkbox" id="perm-canImport">
+                                <label for="perm-canImport">Import Data</label>
+                            </div>
+                             <div class="permission-item">
+                                <input type="checkbox" id="perm-canManageUsers">
+                                <label for="perm-canManageUsers">Manage Users</label>
+                            </div>
+                        </fieldset>
+                        <div class="form-buttons">
+                            <button type="button" id="user-form-cancel" class="action-btn" style="background-color: var(--secondary-color);">Cancel</button>
+                            <button type="submit" class="action-btn add-btn"><i class="fas fa-save"></i> Save User</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script src="https://cdn.jsdelivr.net/npm/@fancyapps/ui@5.0/dist/fancybox/fancybox.umd.js"></script>
+    
+<script>
+        let companyData = [];
+        let activityLogs = [];
+        let usersDB = {};
+        let currentSite = null;
+        let currentAccounts = [];
+        let currentUser = null;
+        let rawAccounts = [];
+        let credentials = null;
+
+        const SUPABASE_URL = 'https://auurmvfaqkxaxowxoqkl.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_X6uVU2L8LMTxShZNeRZ4QQ_YLBij_Vu';
+
+        const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+        const ACCOUNT_FIELD_MAP = { id: 'id', Site: 'site', Name: 'name', Floor: 'floor', Convention: 'convention', Image: 'image', ImageType: 'image_type', WindowsActivation: 'windows_activation', Domain: 'domain', SoftwareApps: 'software_apps', WFHApps: 'wfh_apps', KnowledgeLinks: 'knowledge_links', FloorPlanURLs: 'floor_plan_urls' };
+        const fromRow = r => Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [h, r[c] ?? '']));
+        const toRow = a => Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [c, a[h] || '']));
+
+        async function post(path, body) {
+            const res = await fetch(SUPABASE_URL + path, { method: 'POST', headers: { apikey: SUPABASE_KEY, 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+            const text = await res.text();
+            const data = text ? JSON.parse(text) : null;
+            if (!res.ok) throw new Error((data && (data.message || data.error)) || 'Request failed');
+            return data;
+        }
+        const rpc = (name, extra = {}) => post('/rest/v1/rpc/' + name, { payload: { ...credentials, ...extra } });
+        const files = extra => post('/functions/v1/acc-files', { ...credentials, ...extra });
+
+        function showError(err) {
+            document.getElementById('loading-overlay').classList.add('hidden');
+            Swal.fire({ title: 'Error', text: err.message || 'Operation failed', icon: 'error', customClass: { popup: 'glass-panel' } });
+        }
+
+        const showToast = (icon, title) => {
+            Swal.fire({
+                toast: true, position: 'top-end', icon: icon, title: title,
+                showConfirmButton: false, timer: 2000, timerProgressBar: true,
+                background: document.body.getAttribute('data-theme') === 'dark' ? 'rgba(30, 30, 30, 0.9)' : 'rgba(255, 255, 255, 0.9)',
+                color: document.body.getAttribute('data-theme') === 'dark' ? '#e0e0e0' : '#333',
+                customClass: { popup: 'glass-panel' }
+            });
+        };
+
+        function formatDriveLink(url) {
+            if (!url) return 'https://dummyimage.com/50x50/cccccc/000000.png&text=NA';
+            if (url.startsWith('file://')) {
+                 return 'https://dummyimage.com/50x50/e74c3c/ffffff.png&text=Local';
+            }
+            if (url.includes('drive.google.com')) {
+                var idMatch = url.match(/[-\w]{25,}/);
+                if (idMatch) {
+                    var id = idMatch[0];
+                    return 'https://lh3.googleusercontent.com/d/' + id;
+                }
+            }
+            return url;
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            initializeApp();
+        });
+
+        function initializeApp() {
+            const savedTheme = localStorage.getItem('theme') || 'light';
+            setTheme(savedTheme);
+            setupEventListeners();
+            document.getElementById('loading-overlay').classList.add('hidden');
+            showLoginPrompt();
+        }
+
+        function setupEventListeners() {
+            document.getElementById('login-form').addEventListener('submit', handleLogin);
+            
+            document.getElementById('session-btn').addEventListener('click', () => {
+                if(currentUser) handleLogout(); else showLoginPrompt();
+            });
+
+            document.querySelectorAll('.close-btn, .close-details-btn, #user-form-cancel').forEach(btn => {
+                btn.addEventListener('click', () => document.querySelectorAll('.modal, .details-wrapper').forEach(el => el.classList.add('hidden')));
+            });
+
+            document.getElementById('refresh-btn').addEventListener('click', fetchDataFromServer);
+            
+            document.getElementById('theme-switcher').addEventListener('change', (e) => setTheme(e.target.checked ? 'dark' : 'light'));
+
+            document.getElementById('add-account-btn').addEventListener('click', () => openModal('account-modal', 'add'));
+            
+            document.getElementById('account-form').addEventListener('submit', handleAccountFormSubmit);
+
+            document.getElementById('export-btn').addEventListener('click', handleExport);
+
+            document.getElementById('view-logs-btn').addEventListener('click', displayLogsModal);
+
+            document.getElementById('manage-users-btn').addEventListener('click', () => {
+                displayUsers();
+                openUserForm('add');
+                document.getElementById('user-management-modal').classList.remove('hidden');
+            });
+
+            document.getElementById('user-form').addEventListener('submit', handleUserFormSubmit);
+
+            document.getElementById('search-input').addEventListener('input', handleSearch);
+            document.getElementById('sort-asc-btn').addEventListener('click', () => sortAccounts('asc'));
+            document.getElementById('sort-desc-btn').addEventListener('click', () => sortAccounts('desc'));
+
+            document.getElementById('select-all-checkbox').addEventListener('change', (e) => {
+                document.querySelectorAll('.account-card-checkbox').forEach(cb => cb.checked = e.target.checked);
+                document.getElementById('delete-selected-btn').disabled = !e.target.checked;
+            });
+
+            document.getElementById('delete-selected-btn').addEventListener('click', handleDeleteSelected);
+
+            document.getElementById('accounts-grid').addEventListener('click', handleGridClick);
+            document.getElementById('accounts-grid').addEventListener('change', (e) => {
+                if (e.target.classList.contains('account-card-checkbox')) {
+                    const checked = document.querySelectorAll('.account-card-checkbox:checked');
+                    document.getElementById('delete-selected-btn').disabled = checked.length === 0;
+                }
+            });
+
+            document.getElementById('move-copy-form').addEventListener('submit', handleMoveCopySubmit);
+            document.getElementById('add-site-btn').addEventListener('click', handleAddSite);
+        }
+
+        async function fetchDataFromServer() {
+            if (!credentials) return;
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            try {
+                onDataLoaded(await rpc('acc_data'));
+            } catch (err) {
+                if (err.message === 'Invalid username or password.') handleLogout();
+                showError(err);
+            }
+        }
+
+        function onDataLoaded(data) {
+            rawAccounts = data.accounts.map(fromRow);
+            const siteMap = {};
+            rawAccounts.forEach(acc => {
+                if (!acc.Site) return;
+                if (!siteMap[acc.Site]) siteMap[acc.Site] = [];
+                siteMap[acc.Site].push(acc);
+            });
+            companyData = Object.keys(siteMap).map(site => ({ site: site, accounts: siteMap[site] }));
+
+            usersDB = {};
+            data.users.forEach(u => { usersDB[u.username] = u; });
+            activityLogs = data.logs;
+            currentUser = data.me;
+
+            document.getElementById('loading-overlay').classList.add('hidden');
+            document.getElementById('login-container').classList.add('hidden');
+            document.getElementById('dashboard-layout').classList.remove('hidden');
+            initializeFullDashboard();
+        }
+
+        function showLoginPrompt() {
+            document.getElementById('login-container').classList.remove('hidden');
+            document.getElementById('dashboard-layout').classList.add('hidden');
+        }
+
+        async function hashPassword(string) {
+            const msgBuffer = new TextEncoder().encode(string);
+            const hashBuffer = await crypto.subtle.digest('SHA-256', msgBuffer);
+            const hashArray = Array.from(new Uint8Array(hashBuffer));
+            return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+        }
+
+        async function handleLogin(e) {
+            e.preventDefault();
+            const username = document.getElementById('username').value.trim().toLowerCase();
+            const password = document.getElementById('password').value;
+            const errorBox = document.getElementById('login-error');
+            errorBox.classList.add('hidden');
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            try {
+                credentials = { username, password: await hashPassword(password) };
+                const data = await rpc('acc_data');
+                document.getElementById('password').value = '';
+                currentSite = null;
+                onDataLoaded(data);
+                logAction('Login', 'User logged in successfully.');
+            } catch (err) {
+                credentials = null;
+                document.getElementById('loading-overlay').classList.add('hidden');
+                errorBox.textContent = err.message;
+                errorBox.classList.remove('hidden');
+            }
+        }
+
+        function handleLogout() {
+            logAction('Logout', 'User logged out.');
+            credentials = null;
+            currentUser = null;
+            currentSite = null;
+            rawAccounts = [];
+            companyData = [];
+            currentAccounts = [];
+            activityLogs = [];
+            usersDB = {};
+            ['sites-list', 'accounts-grid', 'account-details-container', 'logs-container', 'users-list-container'].forEach(id => document.getElementById(id).innerHTML = '');
+            document.querySelectorAll('.modal, .details-wrapper').forEach(el => el.classList.add('hidden'));
+            document.getElementById('search-input').value = '';
+            showLoginPrompt();
+        }
+
+        function initializeFullDashboard() {
+            document.getElementById('main-title').textContent = 'Dashboard';
+            populateSites();
+            if(currentSite){
+                 const siteElement = document.querySelector(`.site-item[data-site="${CSS.escape(currentSite)}"]`);
+                 if (siteElement) siteElement.click();
+            } else {
+                disableToolbar();
+                document.getElementById('accounts-grid').innerHTML = '<p class="placeholder">Please select a site from the sidebar to view accounts.</p>';
+            }
+            configureInterfaceByAuthState();
+        }
+
+        function configureInterfaceByAuthState() {
+            const isLoggedIn = !!currentUser;
+            const sessionBtn = document.getElementById('session-btn');
+            const currentUserInfo = document.getElementById('current-user-info');
+            
+            if (isLoggedIn) {
+                sessionBtn.innerHTML = `<i class="fas fa-sign-out-alt"></i> Logout`;
+                sessionBtn.classList.add('logout');
+                currentUserInfo.textContent = `User: ${currentUser.name || currentUser.username}`;
+            } else {
+                sessionBtn.innerHTML = `<i class="fas fa-sign-in-alt"></i> Login`;
+                sessionBtn.classList.remove('logout');
+                currentUserInfo.textContent = `Status: View-Only`;
+            }
+
+            const perms = isLoggedIn ? currentUser : {};
+
+            document.getElementById('add-account-btn').style.display = perms.canAdd ? 'inline-flex' : 'none';
+            document.getElementById('add-site-btn').style.display = perms.canAdd ? 'block' : 'none';
+            document.getElementById('export-btn').style.display = isLoggedIn ? 'inline-flex' : 'none';
+            document.getElementById('manage-users-btn').style.display = perms.canManageUsers ? 'block' : 'none';
+
+            document.querySelectorAll('.card-action-btn.edit').forEach(btn => btn.style.display = perms.canEdit ? 'flex' : 'none');
+            document.querySelectorAll('.card-action-btn.move-copy').forEach(btn => btn.style.display = perms.canEdit ? 'flex' : 'none');
+            document.querySelectorAll('.card-action-btn.delete').forEach(btn => btn.style.display = perms.canDelete ? 'flex' : 'none');
+            document.querySelector('.bulk-actions').style.display = perms.canDelete ? 'flex' : 'none';
+            
+            enableToolbar();
+        }
+
+        function populateSites() {
+            const list = document.getElementById('sites-list');
+            list.innerHTML = '';
+            if (companyData.length === 0) {
+                list.innerHTML = '<p class="placeholder">No sites found.</p>';
+                return;
+            }
+            companyData.forEach(siteData => {
+                const item = document.createElement('div');
+                item.className = 'site-item';
+                item.dataset.site = siteData.site;
+                item.innerHTML = `<i class="fas fa-building"></i> ${esc(siteData.site)}`;
+                if (siteData.site === currentSite) item.classList.add('active');
+                item.onclick = () => selectSite(siteData.site, item);
+                list.appendChild(item);
+            });
+        }
+
+        function selectSite(siteName, element) {
+            currentSite = siteName;
+            document.querySelectorAll('.site-item').forEach(e => e.classList.remove('active'));
+            if(element) element.classList.add('active');
+            else {
+                const el = document.querySelector(`.site-item[data-site="${CSS.escape(siteName)}"]`);
+                if(el) el.classList.add('active');
+            }
+            document.getElementById('main-title').textContent = siteName;
+            
+            const siteData = companyData.find(d => d.site === siteName);
+            populateAccountsGrid(siteData ? siteData.accounts : []);
+        }
+
+        function populateAccountsGrid(accounts) {
+            currentAccounts = accounts;
+            const grid = document.getElementById('accounts-grid');
+            grid.innerHTML = '';
+            
+            const selectAllCb = document.getElementById('select-all-checkbox');
+            const deleteBtn = document.getElementById('delete-selected-btn');
+            if(selectAllCb) selectAllCb.checked = false;
+            if(deleteBtn) deleteBtn.disabled = true;
+
+            if (!accounts || accounts.length === 0) {
+                const searchVal = document.getElementById('search-input').value;
+                const message = searchVal.trim().length > 0 
+                    ? "No accounts found matching your search." 
+                    : "No accounts in this site. Add one to save the site!";
+                grid.innerHTML = `<p class="placeholder">${message}</p>`;
+                return;
+            }
+
+            const canEdit = currentUser && (currentUser.canEdit === true || currentUser.canEdit === "TRUE");
+            const canDelete = currentUser && (currentUser.canDelete === true || currentUser.canDelete === "TRUE");
+
+            accounts.forEach(account => {
+                const card = document.createElement('div');
+                card.className = 'account-card glass-panel';
+                card.dataset.id = account.id;
+                
+                let imgUrl = formatDriveLink(account.Image);
+
+                let actionsHtml = '';
+                if (canEdit || canDelete) {
+                    actionsHtml = `<div class="account-card-actions">`;
+                    if (canEdit) {
+                        actionsHtml += `<button class="card-action-btn edit" type="button" data-id="${esc(account.id)}" title="Edit"><i class="fas fa-edit"></i></button>`;
+                        actionsHtml += `<button class="card-action-btn move-copy" type="button" data-id="${esc(account.id)}" title="Move/Copy"><i class="fas fa-exchange-alt"></i></button>`;
+                    }
+                    if (canDelete) actionsHtml += `<button class="card-action-btn delete" type="button" data-id="${esc(account.id)}" title="Delete"><i class="fas fa-trash"></i></button>`;
+                    actionsHtml += `</div>`;
+                }
+
+                let checkboxHtml = '';
+                if (canDelete) checkboxHtml = `<input type="checkbox" class="account-card-checkbox" data-id="${esc(account.id)}" aria-label="Select ${esc(account.Name)}">`;
+
+                card.innerHTML = `
+                    ${checkboxHtml}
+                    ${actionsHtml}
+                    <div class="account-card-header">
+                        <img src="${esc(imgUrl)}" alt="${esc(account.Name)}" class="account-card-image" loading="lazy" onerror="this.src='https://dummyimage.com/50x50/cccccc/000000.png&text=Err'">
+                        <div>
+                            <h4>${esc(account.Name)}</h4>
+                            <p><i class="fas fa-layer-group"></i> ${esc(account.Floor || 'N/A')}</p>
+                        </div>
+                    </div>
+                `;
+                grid.appendChild(card);
+            });
+            configureInterfaceByAuthState();
+        }
+
+        function handleGridClick(e) {
+            const btn = e.target.closest('button');
+            const card = e.target.closest('.account-card');
+            
+            if (btn) {
+                const id = btn.dataset.id;
+                const acc = rawAccounts.find(a => a.id == id);
+                if (btn.classList.contains('edit')) {
+                    openModal('account-modal', 'edit', acc);
+                } else if (btn.classList.contains('delete')) {
+                    confirmDelete(id, acc.Name);
+                } else if (btn.classList.contains('move-copy')) {
+                    openMoveCopyModal(id);
+                }
+            } else if (card && !e.target.classList.contains('account-card-checkbox')) {
+                displayAccountDetails(card.dataset.id);
+            }
+        }
+
+        function displayAccountDetails(accountId) {
+             const account = rawAccounts.find(a => a.id === accountId);
+             if (!account) return;
+             
+             const container = document.getElementById('account-details-container');
+             
+             const createTagsHtml = (appsString) => (appsString || '').split(',').filter(Boolean).map(app => `<span class="software-tag">${esc(app.trim())}</span>`).join('') || '<span>None</span>';
+             
+             const makeImgs = (str) => (str||'').split(',').map(url => {
+                 url = url.trim();
+                 if (!url) return '';
+                 const safeUrl = formatDriveLink(url);
+                 if (/^\s*(javascript|data|vbscript):/i.test(safeUrl)) return '';
+                 return `<a data-fancybox="gallery" href="${esc(safeUrl)}">
+                            <img src="${esc(safeUrl)}" alt="Floor Plan">
+                         </a>`;
+             }).join('');
+
+             container.innerHTML = `
+                <h2>${esc(account.Name)}</h2>
+                <div class="detail-item"><strong><i class="fas fa-layer-group"></i> Floor:</strong> <span>${esc(account.Floor || 'N/A')}</span></div>
+                <div class="detail-item"><strong><i class="fas fa-flag"></i> Convention:</strong> <span>${esc(account.Convention || 'N/A')}</span></div>
+                <div class="detail-item"><strong><i class="fas fa-image"></i> Image Type:</strong> <span>${esc(account.ImageType || 'N/A')}</span></div>
+                <div class="detail-item"><strong><i class="fab fa-windows"></i> Windows Activation:</strong> <span>${esc(account.WindowsActivation || 'N/A')}</span></div>
+                <div class="detail-item"><strong><i class="fas fa-network-wired"></i> Domain:</strong> <span>${esc(account.Domain || 'N/A')}</span></div>
+                <div class="detail-item"><strong><i class="fas fa-cogs"></i> Software:</strong><div class="software-tags">${createTagsHtml(account.SoftwareApps)}</div></div>
+                <div class="detail-item"><strong><i class="fas fa-house-laptop"></i> WFH Apps:</strong><div class="software-tags">${createTagsHtml(account.WFHApps)}</div></div>
+                <div class="detail-item"><strong><i class="fas fa-book"></i> Knowledge Links:</strong><p>${esc(account.KnowledgeLinks || 'None')}</p></div>
+                
+                <div class="detail-item" style="border:none;">
+                    <strong><i class="fas fa-map"></i> Floor Plans:</strong>
+                    <div class="floor-plans-gallery">
+                        ${makeImgs(account.FloorPlanURLs)}
+                    </div>
+                </div>
+             `;
+             
+             document.getElementById('account-details-wrapper').classList.remove('hidden');
+        }
+
+        function handleLocalFileSelect(input) {
+            if (input.files && input.files[0]) {
+                const file = input.files[0];
+                const reader = new FileReader();
+
+                Swal.fire({
+                    title: 'Uploading...',
+                    text: 'Please wait while we upload your image.',
+                    allowOutsideClick: false,
+                    customClass: { popup: 'glass-panel' },
+                    didOpen: () => { Swal.showLoading(); }
+                });
+
+                reader.onload = async function(e) {
+                    try {
+                        const res = await files({ action: 'upload', data: e.target.result.split(',')[1], name: file.name, type: file.type });
+                        addUrlToField(res.url);
+                        Swal.close();
+                        showToast('success', 'Image Uploaded!');
+                    } catch (err) {
+                        showError(err);
+                    }
+                    input.value = '';
+                };
+
+                reader.readAsDataURL(file);
+            }
+        }
+
+        async function openDriveBrowser(folder = '') {
+            const modal = document.getElementById('drive-browser-modal');
+            const contentDiv = document.getElementById('drive-browser-content');
+
+            modal.classList.remove('hidden');
+            contentDiv.innerHTML = '<div class="spinner" style="margin: 20px auto;"></div><p style="text-align:center">Loading images...</p>';
+
+            try {
+                const res = await files({ action: 'list', folder });
+                document.getElementById('drive-browser-title').innerHTML = `<i class="fas fa-images"></i> ${esc(res.currentName)}`;
+
+                const list = document.createElement('ul');
+                list.className = 'drive-browser-list';
+                if (res.items.length === 0) list.innerHTML = '<li class="drive-item">No images or folders found.</li>';
+
+                res.items.forEach(item => {
+                    const icon = item.type === 'folder' ? 'fa-folder' : (item.type === 'parent' ? 'fa-level-up-alt' : 'fa-image');
+                    const li = document.createElement('li');
+                    li.className = `drive-item ${item.type}`;
+                    li.innerHTML = `<i class="fas ${icon}" style="color:var(--primary-accent-color)"></i> ${esc(item.name)}`;
+                    li.onclick = () => item.type === 'file' ? selectDriveFile(item.url) : openDriveBrowser(item.path);
+                    list.appendChild(li);
+                });
+
+                contentDiv.innerHTML = '';
+                contentDiv.appendChild(list);
+            } catch (err) {
+                contentDiv.innerHTML = `<p class="login-error-message">${esc(err.message)}</p>`;
+            }
+        }
+
+        function selectDriveFile(url) {
+            addUrlToField(url);
+            document.getElementById('drive-browser-modal').classList.add('hidden');
+            showToast('success', 'Image Selected');
+        }
+
+        function addUrlToField(url) {
+            const field = document.getElementById('account-floor-plan-urls');
+            const currentVal = field.value.trim();
+            if (currentVal.length > 0) {
+                field.value = currentVal + (currentVal.endsWith(',') ? ' ' : ', ') + url;
+            } else {
+                field.value = url;
+            }
+        }
+
+        function openModal(modalId, mode, data = null) {
+            const modal = document.getElementById(modalId);
+            if (modalId === 'account-modal') {
+                document.getElementById('account-form').reset();
+                if (mode === 'add') {
+                    document.getElementById('modal-title').textContent = `Add New Account to ${currentSite}`;
+                    document.getElementById('account-id').value = '';
+                } else {
+                    document.getElementById('modal-title').textContent = `Edit Account: ${data.Name}`;
+                    document.getElementById('account-id').value = data.id;
+                    document.getElementById('account-name').value = data.Name;
+                    document.getElementById('account-floor').value = data.Floor;
+                    document.getElementById('account-convention').value = data.Convention;
+                    document.getElementById('account-image').value = data.Image;
+                    document.getElementById('account-image-type').value = data.ImageType;
+                    document.getElementById('account-windows-activation').value = data.WindowsActivation;
+                    document.getElementById('account-domain').value = data.Domain;
+                    document.getElementById('account-software-apps').value = data.SoftwareApps;
+                    document.getElementById('account-wfh-apps').value = data.WFHApps;
+                    document.getElementById('account-knowledge-links').value = data.KnowledgeLinks;
+                    document.getElementById('account-floor-plan-urls').value = data.FloorPlanURLs;
+                }
+            }
+            modal.classList.remove('hidden');
+        }
+
+        function handleAccountFormSubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('account-id').value;
+            const isEdit = !!id;
+            
+            const accountData = {
+                id: id || 'acc-' + Date.now(),
+                Site: currentSite,
+                Name: document.getElementById('account-name').value,
+                Floor: document.getElementById('account-floor').value,
+                Convention: document.getElementById('account-convention').value,
+                Image: document.getElementById('account-image').value,
+                ImageType: document.getElementById('account-image-type').value,
+                WindowsActivation: document.getElementById('account-windows-activation').value,
+                Domain: document.getElementById('account-domain').value,
+                SoftwareApps: document.getElementById('account-software-apps').value,
+                WFHApps: document.getElementById('account-wfh-apps').value,
+                KnowledgeLinks: document.getElementById('account-knowledge-links').value,
+                FloorPlanURLs: document.getElementById('account-floor-plan-urls').value
+            };
+            
+            document.getElementById('account-modal').classList.add('hidden');
+            document.getElementById('loading-overlay').classList.remove('hidden');
+
+            rpc('acc_save_account', { account: toRow(accountData), isEdit }).then(res => {
+                showToast('success', res.message);
+                logAction(isEdit ? 'Edit' : 'Add', `${accountData.Name}`);
+                fetchDataFromServer();
+            }).catch(showError);
+        }
+
+        function confirmDelete(id, name) {
+            Swal.fire({
+                title: 'Are you sure?', text: `Delete ${name}?`, icon: 'warning',
+                showCancelButton: true, confirmButtonColor: '#e74c3c', customClass: { popup: 'glass-panel' }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                      document.getElementById('loading-overlay').classList.remove('hidden');
+                      rpc('acc_delete_accounts', { ids: [id] }).then(() => {
+                          showToast('success', 'Deleted successfully');
+                          logAction('Delete', `Deleted ${name}`);
+                          fetchDataFromServer();
+                      }).catch(showError);
+                }
+            });
+        }
+
+        function handleDeleteSelected() {
+             const selectedIds = Array.from(document.querySelectorAll('.account-card-checkbox:checked')).map(cb => cb.dataset.id);
+             if (selectedIds.length === 0) return;
+             
+             Swal.fire({
+                title: `Delete ${selectedIds.length} items?`, icon: 'warning', showCancelButton: true, confirmButtonColor: '#e74c3c', customClass: { popup: 'glass-panel' }
+             }).then((res) => {
+                 if (res.isConfirmed) {
+                      document.getElementById('loading-overlay').classList.remove('hidden');
+                      rpc('acc_delete_accounts', { ids: selectedIds }).then(response => {
+                           showToast('success', response.message);
+                           logAction('Delete Multiple', `Deleted ${selectedIds.length} accounts`);
+                           fetchDataFromServer();
+                      }).catch(showError);
+                 }
+             });
+        }
+
+        function openMoveCopyModal(id) {
+            const acc = rawAccounts.find(a => a.id == id);
+            if (!acc) return;
+
+            document.getElementById('mc-account-id').value = id;
+            document.getElementById('mc-account-name').textContent = `Account: ${acc.Name}`;
+            document.getElementById('mc-target-site').value = '';
+            
+            const dataList = document.getElementById('sites-datalist');
+            dataList.innerHTML = '';
+            companyData.forEach(s => {
+                const option = document.createElement('option');
+                option.value = s.site;
+                dataList.appendChild(option);
+            });
+
+            document.getElementById('move-copy-modal').classList.remove('hidden');
+        }
+
+        function handleMoveCopySubmit(e) {
+            e.preventDefault();
+            const id = document.getElementById('mc-account-id').value;
+            const action = document.querySelector('input[name="mc-action"]:checked').value; 
+            const targetSite = document.getElementById('mc-target-site').value.trim();
+
+            if (!targetSite) { Swal.fire({title: 'Error', text: 'Please enter a target site', icon: 'error', customClass: { popup: 'glass-panel' }}); return; }
+
+            const originalAcc = rawAccounts.find(a => a.id == id);
+            if (!originalAcc) return;
+
+            let newAccountData = { ...originalAcc };
+            newAccountData.Site = targetSite;
+
+            let isEditMode = false;
+
+            if (action === 'move') {
+                isEditMode = true; 
+            } else {
+                newAccountData.id = 'acc-' + Date.now();
+                isEditMode = false;
+            }
+
+            document.getElementById('move-copy-modal').classList.add('hidden');
+            document.getElementById('loading-overlay').classList.remove('hidden');
+
+            rpc('acc_save_account', { account: toRow(newAccountData), isEdit: isEditMode }).then(() => {
+                showToast('success', action === 'move' ? 'Account Moved Successfully' : 'Account Copied Successfully');
+                logAction(action === 'move' ? 'Move' : 'Copy', `${originalAcc.Name} to ${targetSite}`);
+                fetchDataFromServer();
+            }).catch(showError);
+        }
+
+        function handleAddSite() {
+            if (!currentUser || !currentUser.canAdd) {
+                Swal.fire({title: 'Error', text: 'You do not have permission to add sites.', icon: 'error', customClass: { popup: 'glass-panel' }});
+                return;
+            }
+
+            Swal.fire({
+                title: 'Create New Site',
+                input: 'text',
+                inputLabel: 'Enter the name of the new site',
+                inputPlaceholder: 'e.g. New Branch',
+                showCancelButton: true,
+                confirmButtonText: 'Create',
+                customClass: { popup: 'glass-panel' },
+                inputValidator: (value) => {
+                    if (!value) return 'You need to write something!';
+                    if (companyData.find(s => s.site.toLowerCase() === value.toLowerCase())) return 'This site already exists!';
+                }
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    const newSiteName = result.value;
+                    const newSiteObj = { site: newSiteName, accounts: [] };
+                    companyData.push(newSiteObj);
+                    populateSites();
+                    selectSite(newSiteName);
+                    
+                    Swal.fire({
+                        icon: 'success',
+                        title: 'Site Created!',
+                        text: 'The site is currently empty. Please add an account to save it permanently to the database.',
+                        timer: 4000,
+                        customClass: { popup: 'glass-panel' }
+                    });
+                }
+            });
+        }
+
+        function handleSearch(e) {
+            const term = e.target.value.toLowerCase();
+            const siteData = companyData.find(d => d.site === currentSite);
+            if(siteData) {
+                const filtered = siteData.accounts.filter(a => Object.values(a).some(v => String(v).toLowerCase().includes(term)));
+                populateAccountsGrid(filtered);
+            }
+        }
+
+        function sortAccounts(dir) {
+             const sorted = [...currentAccounts].sort((a,b) => dir === 'asc' ? a.Name.localeCompare(b.Name) : b.Name.localeCompare(a.Name));
+             populateAccountsGrid(sorted);
+        }
+
+        function displayUsers() {
+             const container = document.getElementById('users-list-container');
+             container.innerHTML = '';
+             Object.values(usersDB).forEach(user => {
+                  const item = document.createElement('div');
+                  item.className = 'user-item glass-panel';
+                  item.innerHTML = `
+                     <div class="user-item-info">
+                         <h4>${esc(user.username)}</h4>
+                         <p style="color: var(--primary-accent-color); font-weight: bold; margin-top: 5px;">${esc(user.name || '-')}</p>
+                     </div>
+                     <div class="user-item-actions">
+                         <button class="edit" data-username="${esc(user.username)}"><i class="fas fa-edit"></i></button>
+                         <button class="delete" data-username="${esc(user.username)}"><i class="fas fa-trash"></i></button>
+                     </div>
+                  `;
+                  container.appendChild(item);
+             });
+             container.querySelectorAll('.edit').forEach(b => b.onclick = () => openUserForm('edit', b.dataset.username));
+             container.querySelectorAll('.delete').forEach(b => b.onclick = () => confirmDeleteUser(b.dataset.username));
+        }
+
+        function openUserForm(mode, username) {
+             document.getElementById('user-form').reset();
+             document.getElementById('user-password').value = "";
+             if (mode === 'add') {
+                 document.getElementById('user-form-title').textContent = 'Add New User';
+                 document.getElementById('user-username').disabled = false;
+                 document.getElementById('user-form-username-original').value = "";
+                 document.getElementById('user-name').value = "";
+             } else {
+                 document.getElementById('user-form-title').textContent = `Edit User: ${username}`;
+                 const user = usersDB[username];
+                 document.getElementById('user-username').value = username;
+                 document.getElementById('user-username').disabled = true;
+                 document.getElementById('user-form-username-original').value = username;
+                 document.getElementById('user-name').value = user.name || "";
+                 
+                 ['canAdd', 'canEdit', 'canDelete', 'canImport', 'canManageUsers'].forEach(perm => {
+                       document.getElementById(`perm-${perm}`).checked = user[perm] === true || user[perm] === "TRUE";
+                 });
+             }
+        }
+
+        async function handleUserFormSubmit(e) {
+             e.preventDefault();
+             const username = document.getElementById('user-username').value.trim().toLowerCase();
+             const passwordInput = document.getElementById('user-password').value;
+             const nameInput = document.getElementById('user-name').value;
+             
+             const finalPassword = passwordInput ? await hashPassword(passwordInput) : "";
+
+             const userData = {
+                 username: username,
+                 password: finalPassword,
+                 name: nameInput,
+                 canAdd: document.getElementById('perm-canAdd').checked,
+                 canEdit: document.getElementById('perm-canEdit').checked,
+                 canDelete: document.getElementById('perm-canDelete').checked,
+                 canImport: document.getElementById('perm-canImport').checked,
+                 canManageUsers: document.getElementById('perm-canManageUsers').checked
+             };
+             
+             document.getElementById('loading-overlay').classList.remove('hidden');
+             rpc('acc_save_user', { user: userData }).then(res => {
+                 showToast('success', res.message);
+                 if (userData.username === credentials.username && userData.password) credentials.password = userData.password;
+                 document.getElementById('user-management-modal').classList.add('hidden');
+                 fetchDataFromServer();
+             }).catch(showError);
+        }
+
+        function confirmDeleteUser(username) {
+             if(username === currentUser.username) { Swal.fire({title: 'Error', text: "Cannot delete yourself", icon: 'error', customClass: { popup: 'glass-panel' }}); return; }
+             Swal.fire({
+                 title: 'Delete User?', text: username, icon: 'warning', showCancelButton: true, confirmButtonColor: '#e74c3c', customClass: { popup: 'glass-panel' }
+             }).then(res => {
+                 if(res.isConfirmed) {
+                        document.getElementById('loading-overlay').classList.remove('hidden');
+                        rpc('acc_delete_user', { target: username }).then(() => {
+                             showToast('success', 'User Deleted');
+                             document.getElementById('user-management-modal').classList.add('hidden');
+                             fetchDataFromServer();
+                        }).catch(showError);
+                 }
+             });
+        }
+
+        function handleExport() {
+             if (companyData.length === 0) { Swal.fire({title: 'Info', text: 'No data to export', icon: 'info', customClass: { popup: 'glass-panel' }}); return; }
+             const workbook = XLSX.utils.book_new();
+             
+             const flatAccounts = companyData.flatMap(site => site.accounts.map(acc => ({...acc, Site: site.site})));
+             const wsAcc = XLSX.utils.json_to_sheet(flatAccounts);
+             XLSX.utils.book_append_sheet(workbook, wsAcc, "Accounts");
+             
+             if (currentUser.canManageUsers) {
+                 const wsUsers = XLSX.utils.json_to_sheet(Object.values(usersDB));
+                 XLSX.utils.book_append_sheet(workbook, wsUsers, "Users");
+             }
+             
+             const wsLogs = XLSX.utils.json_to_sheet(activityLogs);
+             XLSX.utils.book_append_sheet(workbook, wsLogs, "Logs");
+
+             XLSX.writeFile(workbook, `Backup_${new Date().toISOString().slice(0,10)}.xlsx`);
+             logAction('Export', 'Downloaded Excel Backup');
+        }
+
+        function displayLogsModal() {
+             const container = document.getElementById('logs-container');
+             container.innerHTML = `<table class="logs-table"><thead><tr><th>Time</th><th>User</th><th>Action</th><th>Details</th></tr></thead><tbody>
+             ${activityLogs.map(l => `<tr>
+                 <td>${new Date(l.timestamp).toLocaleString()}</td>
+                 <td>${esc(l.user)}</td>
+                 <td><span class="software-tag">${esc(l.action)}</span></td>
+                 <td>${esc(l.details)}</td>
+             </tr>`).join('')}</tbody></table>`;
+             document.getElementById('logs-modal').classList.remove('hidden');
+        }
+
+        function logAction(action, details) {
+            if(!credentials) return;
+            rpc('acc_log', { action, details }).catch(() => {});
+        }
+
+        function setTheme(t) {
+            document.documentElement.setAttribute('data-theme', t);
+            localStorage.setItem('theme', t);
+            document.getElementById('theme-switcher').checked = t === 'dark';
+        }
+
+        function disableToolbar() {
+             ['add-account-btn','search-input','sort-asc-btn','sort-desc-btn','select-all-checkbox'].forEach(id => document.getElementById(id).disabled = true);
+        }
+        function enableToolbar() {
+             ['search-input','sort-asc-btn','sort-desc-btn'].forEach(id => document.getElementById(id).disabled = false);
+             if(currentUser) {
+                  document.getElementById('add-account-btn').disabled = !currentUser.canAdd;
+                  document.getElementById('select-all-checkbox').disabled = !currentUser.canDelete;
+             }
+        }
+
+        Fancybox.bind('[data-fancybox="gallery"]', {
+          Toolbar: {
+            display: {
+              left: ["infobar"],
+              middle: [
+                "zoomIn",
+                "zoomOut",
+                "toggle1to1",
+                "rotateCCW",
+                "rotateCW",
+                "flipX",
+                "flipY",
+              ],
+              right: ["print", "slideshow", "thumbs", "close"],
+            },
+            items: {
+              print: {
+                tpl: `<button class="f-button" title="Print Image" onclick="window.print()">
+                        <i class="fas fa-print"></i>
+                      </button>`,
+              },
+            },
+          },
+        });
+
+        document.addEventListener('click', function(e) {
+            var btn = e.target.closest('button, .action-btn, .sidebar-btn, .login-btn, .browse-btn, .card-action-btn, .site-item');
+            if (btn && !btn.disabled) {
+                var circle = document.createElement('span');
+                var diameter = Math.max(btn.clientWidth, btn.clientHeight);
+                var radius = diameter / 2;
+                var rect = btn.getBoundingClientRect();
+                circle.style.width = circle.style.height = diameter + 'px';
+                circle.style.left = (e.clientX - rect.left - radius) + 'px';
+                circle.style.top = (e.clientY - rect.top - radius) + 'px';
+                circle.classList.add('ripple');
+                var existingRipple = btn.querySelector('.ripple');
+                if (existingRipple) { existingRipple.remove(); }
+                btn.appendChild(circle);
+                setTimeout(() => { if(circle.parentNode === btn) circle.remove(); }, 600);
+            }
+        });
+</script>
+</body>
+</html>
