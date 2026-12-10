@@ -837,7 +837,7 @@
                 </div>
                 <div id="rv-extras" class="rv-extras"></div>
                 <div class="form-buttons">
-                    <button type="submit" class="action-btn" style="background: linear-gradient(135deg, #22c55e, #15803d);"><i class="fas fa-check"></i> Approve</button>
+                    <button type="submit" class="action-btn" style="background: linear-gradient(135deg, #0a84ff, #5e5ce6);"><i class="fas fa-floppy-disk"></i> Save</button>
                 </div>
             </form>
         </div>
@@ -1398,6 +1398,23 @@
         let reviewMap = new Map();
         let reviewFilter = 'pending';
         const reviewSel = new Set();
+        let reviewDrafts = {};
+        let reviewDraftsFor = null;
+        const draftKey = () => 'rvdrafts:' + ((credentials && credentials.username) || '');
+        function loadDrafts() {
+            const k = draftKey();
+            if (reviewDraftsFor === k) return;
+            reviewDraftsFor = k;
+            reviewDrafts = {};
+            try { reviewDrafts = JSON.parse(localStorage.getItem(k) || '{}') || {}; } catch (e) { reviewDrafts = {}; }
+        }
+        function saveDrafts() {
+            try { localStorage.setItem(draftKey(), JSON.stringify(reviewDrafts)); } catch (e) {}
+        }
+        function dropDraft(id) {
+            loadDrafts();
+            if (reviewDrafts[id]) { delete reviewDrafts[id]; saveDrafts(); }
+        }
         const norm = v => String(v ?? '').trim().toLowerCase();
         const splitApps = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
         const appKey = v => String(v).toLowerCase().replace(/[0-9][0-9.]*/g, '').replace(/[^a-z؀-ۿ]+/g, ' ').trim();
@@ -1420,15 +1437,18 @@
             const unmapped = others.filter(e => !e.site);
             const missing = others.filter(e => e.site && !rawAccounts.some(x => !x.archivedAt && norm(x.Name) === norm(a.Name) && norm(x.Site) === norm(e.site)));
             const wfh = p && p.wfh ? p.wfh : null;
+            loadDrafts();
+            const draft = reviewDrafts[a.id] || null;
             const status = !p ? 'nopdq' : row.status === 'approved' ? (row.changed ? 'changed' : 'approved') : row.status === 'skipped' ? 'skipped' : 'pending';
             return {
-                a, row, p, sites, mine, others, unmapped, missing, wfh, status,
+                a, row, p, sites, mine, others, unmapped, missing, wfh, status, draft,
+                propSite: draft ? draft.site : a.Site,
                 mismatch: !!p && !mine && sites.length > 0,
                 siteDevices: total,
                 wfhDevices: wfh ? wfh.n : 0,
-                propFloor: (mine ? floorsOf(mine) : '') || String(a.Floor || ''),
-                propWfs: mine && mine.apps ? mine.apps : '',
-                propWfh: wfh && wfh.apps ? wfh.apps : ''
+                propFloor: draft ? draft.floor : ((mine ? floorsOf(mine) : '') || String(a.Floor || '')),
+                propWfs: draft ? draft.wfs : (mine && mine.apps ? mine.apps : ''),
+                propWfh: draft ? draft.wfh : (wfh && wfh.apps ? wfh.apps : '')
             };
         }
 
@@ -1492,6 +1512,7 @@
             const bd = badgeMap[m.status];
             const badges = [`<span class="card-badge ${bd[0]}">${bd[1]}</span>`];
             if (a.Convention) badges.push(`<span class="card-badge">${esc(String(a.Convention).trim())}</span>`);
+            if (m.draft) badges.push('<span class="card-badge info"><i class="fas fa-pen"></i> Edited</span>');
             if (m.mismatch) badges.push('<span class="card-badge warn"><i class="fas fa-triangle-exclamation"></i> Site not seen in PDQ</span>');
             const selectable = m.p && m.status !== 'approved';
             const check = selectable ? `<input type="checkbox" class="rv-check" data-id="${esc(a.id)}" aria-label="Select ${esc(a.Name)}"${reviewSel.has(a.id) ? ' checked' : ''}>` : '';
@@ -1506,12 +1527,13 @@
                 const floorCur = String(a.Floor || '');
                 const floorHtml = norm(floorCur) === norm(m.propFloor) ? `<span class="rv-val">${esc(floorCur) || '&mdash;'}</span>` : `<span class="rv-val">${esc(floorCur) || '&mdash;'}</span><i class="fas fa-arrow-right rv-arrow"></i><span class="rv-val rv-new">${esc(m.propFloor)}</span>`;
                 const wfsKeys = new Set(splitApps(m.propWfs != null ? m.propWfs : a.SoftwareApps).map(appKey));
-                body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Site</div><span class="rv-val">${esc(a.Site)}</span>${siteChips.length ? chipsHtml(siteChips, 6) : ''}</div>
+                const siteHtml = norm(m.propSite) === norm(a.Site) ? `<span class="rv-val">${esc(a.Site)}</span>` : `<span class="rv-val">${esc(a.Site)}</span><i class="fas fa-arrow-right rv-arrow"></i><span class="rv-val rv-new">${esc(m.propSite)}</span>`;
+                body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Site</div>${siteHtml}${siteChips.length ? chipsHtml(siteChips, 6) : ''}</div>
                         <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div>${floorHtml}</div>
                         ${appsRowHtml('WFS Apps', 'fa-cogs', a.SoftwareApps, m.propWfs, null)}
                         ${appsRowHtml('WFH Apps', 'fa-house-laptop', a.WFHApps, m.propWfh, wfsKeys)}`;
                 if (m.status !== 'approved') {
-                    const adds = m.missing.map(e => `<label class="rv-addcard"><input type="checkbox" data-code="${esc(e.code)}" checked><span>Add a card in <b>${esc(e.site)}</b>${floorsOf(e) ? ' &middot; floors ' + esc(floorsOf(e)) : ''} &middot; ${e.n} devices</span></label>`).join('');
+                    const adds = m.missing.map(e => { const dx = m.draft && m.draft.extras ? m.draft.extras[e.code] : null; const on = dx ? dx.on : true; const fl = dx ? dx.floor : floorsOf(e); return `<label class="rv-addcard"><input type="checkbox" data-code="${esc(e.code)}"${on ? ' checked' : ''}><span>Add a card in <b>${esc(e.site)}</b>${fl ? ' &middot; floors ' + esc(fl) : ''} &middot; ${e.n} devices</span></label>`; }).join('');
                     const warn = m.unmapped.map(e => `<span class="rv-chip warn" data-rv-codes="1">Code ${esc(e.code)} &middot; ${e.n} devices &mdash; not linked to a site</span>`).join('');
                     if (adds || warn) body += `<div class="rv-row">${adds}${warn ? `<div class="rv-chips" style="margin-top:8px">${warn}</div>` : ''}</div>`;
                 }
@@ -1521,6 +1543,7 @@
             if (m.p) {
                 if (m.status !== 'approved') footer += btn('details', 'approve', 'fa-check', 'Approve');
                 footer += btn('edit', 'edit', 'fa-pen-to-square', 'Edit');
+                if (m.draft && m.status !== 'approved') footer += btn('skip', 'reset', 'fa-rotate-left', 'Reset');
                 footer += m.status === 'pending' ? btn('skip', 'skip', 'fa-forward', 'Skip') : (m.status === 'nopdq' ? '' : btn('skip', 'reopen', 'fa-rotate-left', 'Reopen'));
             }
             return `<div class="account-card rv-card" data-id="${esc(a.id)}" style="--tc:${siteColor(a.Site)}">
@@ -1589,6 +1612,19 @@
                 if (e.apps) o.software_apps = e.apps;
                 extras.push(o);
             });
+            if (m.draft) {
+                const dx = m.draft.extras || {};
+                const ex = [];
+                if (card) m.missing.forEach(e => {
+                    const d = dx[e.code];
+                    const cb = card.querySelector('.rv-addcard input[data-code="' + e.code + '"]');
+                    if (cb ? !cb.checked : (d && !d.on)) return;
+                    const o = { site: e.site, floor: d ? d.floor : floorsOf(e) };
+                    if (e.apps) o.software_apps = e.apps;
+                    ex.push(o);
+                });
+                return { id: m.a.id, site: m.draft.site, floor: m.draft.floor, software_apps: m.draft.wfs, wfh_apps: m.draft.wfh, extras: ex };
+            }
             const pl = { id: m.a.id, floor: m.propFloor, extras };
             if (m.propWfs != null) pl.software_apps = m.propWfs;
             if (m.propWfh != null) pl.wfh_apps = m.propWfh;
@@ -1603,6 +1639,7 @@
                 if (pl.software_apps != null) a.SoftwareApps = pl.software_apps;
                 if (pl.wfh_apps != null) a.WFHApps = pl.wfh_apps;
             }
+            dropDraft(id);
             const r = reviewMap.get(id);
             if (r) { r.status = 'approved'; r.changed = false; }
         }
@@ -1611,6 +1648,7 @@
             document.getElementById('loading-overlay').classList.remove('hidden');
             try {
                 const res = await rpc('acc_review_apply', pl);
+                dropDraft(pl.id);
                 if (res.created) {
                     await fetchDataFromServer();
                     await loadReview();
@@ -1646,13 +1684,13 @@
             const m = reviewModel(a);
             document.getElementById('rv-modal-title').innerHTML = '<i class="fas fa-clipboard-check"></i> ' + esc(a.Name);
             document.getElementById('rv-id').value = id;
-            document.getElementById('rv-site').value = a.Site;
+            document.getElementById('rv-site').value = m.propSite;
             document.getElementById('rv-floor').value = m.propFloor;
             document.getElementById('rv-wfs').value = m.propWfs != null ? m.propWfs : (a.SoftwareApps || '');
             document.getElementById('rv-wfh').value = m.propWfh != null ? m.propWfh : (a.WFHApps || '');
             const dl = document.getElementById('rv-sites-datalist');
             dl.innerHTML = companyData.map(d => `<option value="${esc(d.site)}"></option>`).join('');
-            document.getElementById('rv-extras').innerHTML = m.missing.map(e => `<div class="rv-addrow"><input type="checkbox" data-code="${esc(e.code)}" checked><span>Add a card in <b>${esc(e.site)}</b> &middot; ${e.n} devices</span><input type="text" class="rv-extra-floor" data-code="${esc(e.code)}" value="${esc(floorsOf(e))}" placeholder="Floors"></div>`).join('');
+            document.getElementById('rv-extras').innerHTML = m.missing.map(e => { const dx = m.draft && m.draft.extras ? m.draft.extras[e.code] : null; return `<div class="rv-addrow"><input type="checkbox" data-code="${esc(e.code)}"${dx && !dx.on ? '' : ' checked'}><span>Add a card in <b>${esc(e.site)}</b> &middot; ${e.n} devices</span><input type="text" class="rv-extra-floor" data-code="${esc(e.code)}" value="${esc(dx ? dx.floor : floorsOf(e))}" placeholder="Floors"></div>`; }).join('');
             document.getElementById('review-form').dataset.id = id;
             document.getElementById('review-modal').classList.remove('hidden');
         }
@@ -1662,27 +1700,23 @@
             const id = document.getElementById('rv-id').value;
             const a = rawAccounts.find(x => x.id === id);
             if (!a) return;
-            const m = reviewModel(a);
-            const extras = [];
+            loadDrafts();
+            const extras = {};
             document.querySelectorAll('#rv-extras .rv-addrow').forEach(row => {
                 const cb = row.querySelector('input[type="checkbox"]');
-                if (!cb.checked) return;
-                const e = m.missing.find(x => x.code === cb.dataset.code);
-                if (!e) return;
-                const o = { site: e.site, floor: row.querySelector('.rv-extra-floor').value.trim() };
-                if (e.apps) o.software_apps = e.apps;
-                extras.push(o);
+                extras[cb.dataset.code] = { on: cb.checked, floor: row.querySelector('.rv-extra-floor').value.trim() };
             });
-            const pl = {
-                id,
-                site: document.getElementById('rv-site').value.trim(),
+            reviewDrafts[id] = {
+                site: document.getElementById('rv-site').value.trim() || a.Site,
                 floor: document.getElementById('rv-floor').value.trim(),
-                software_apps: document.getElementById('rv-wfs').value.trim(),
-                wfh_apps: document.getElementById('rv-wfh').value.trim(),
+                wfs: document.getElementById('rv-wfs').value.trim(),
+                wfh: document.getElementById('rv-wfh').value.trim(),
                 extras
             };
+            saveDrafts();
             document.getElementById('review-modal').classList.add('hidden');
-            await applyReview(pl);
+            renderReview();
+            showToast('success', 'Saved. Review the card, then press Approve');
         }
 
         async function approveSelected() {
@@ -1784,6 +1818,7 @@
                 if (!a) return;
                 if (btn.dataset.act === 'approve') applyReview(approvalPayload(reviewModel(a), btn.closest('.rv-card')));
                 else if (btn.dataset.act === 'edit') openReviewModal(id);
+                else if (btn.dataset.act === 'reset') { dropDraft(id); renderReview(); }
                 else if (btn.dataset.act === 'skip') setReviewStatus([id], 'skipped');
                 else if (btn.dataset.act === 'reopen') setReviewStatus([id], 'pending');
             });
