@@ -223,7 +223,7 @@ begin
     nw.id := 'acc-' || (extract(epoch from clock_timestamp())*1000)::bigint || '-' || i;
     nw.site := trim(e->>'site');
     nw.floor := coalesce(e->>'floor','');
-    nw.software_apps := coalesce(e->>'software_apps', r.software_apps);
+    nw.software_apps := coalesce(e->>'software_apps', '');
     nw.archived_at := null;
     nw.archived_by := null;
     insert into accounts select nw.*;

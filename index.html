@@ -1427,8 +1427,8 @@
                 siteDevices: total,
                 wfhDevices: wfh ? wfh.n : 0,
                 propFloor: (mine ? floorsOf(mine) : '') || String(a.Floor || ''),
-                propWfs: mine && mine.apps ? mine.apps : null,
-                propWfh: wfh && wfh.apps ? wfh.apps : null
+                propWfs: mine && mine.apps ? mine.apps : '',
+                propWfh: wfh && wfh.apps ? wfh.apps : ''
             };
         }
 
@@ -1482,7 +1482,7 @@
                 const cls = !curKeys.has(k) && cur.length ? 'add' : (wfsKeys && !wfsKeys.has(k) ? 'xtra' : '');
                 return { text: t, cls };
             }).concat(cur.filter(t => !propKeys.has(appKey(t))).map(t => ({ text: t, cls: 'del' })));
-            return `<div class="rv-row"><div class="rv-label"><i class="fas ${icon}"></i> ${label}</div>${chipsHtml(chips)}</div>`;
+            return `<div class="rv-row"><div class="rv-label"><i class="fas ${icon}"></i> ${label}</div>${chips.length ? chipsHtml(chips) : '<span class="rv-dim">Empty</span>'}</div>`;
         }
 
         function reviewCardHtml(m) {
