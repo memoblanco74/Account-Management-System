@@ -1477,7 +1477,7 @@
         const norm = v => String(v ?? '').trim().toLowerCase();
         const splitApps = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
         const appKey = v => String(v).toLowerCase().replace(/[0-9][0-9.]*/g, '').replace(/[^a-z؀-ۿ]+/g, ' ').trim();
-        const RV_FILTERS = [['pending', 'Pending'], ['attention', 'Attention'], ['new', 'New'], ['approved', 'Approved'], ['skipped', 'Skipped'], ['nopdq', 'No PDQ'], ['all', 'All']];
+        const RV_FILTERS = [['pending', 'Pending'], ['attention', 'Attention'], ['plans', 'Plans'], ['new', 'New'], ['approved', 'Approved'], ['skipped', 'Skipped'], ['nopdq', 'No PDQ'], ['all', 'All']];
         const floorsOf = e => {
             const f = (e && e.floors) || [];
             const keep = f.filter(x => x.n >= 2);
@@ -1499,8 +1499,12 @@
             loadDrafts();
             const draft = reviewDrafts[a.id] || null;
             const status = !p ? 'nopdq' : row.status === 'approved' ? (row.changed ? 'changed' : 'approved') : row.status === 'skipped' ? 'skipped' : 'pending';
+            const planFloor = draft ? draft.floor : ((mine ? floorsOf(mine) : '') || String(a.Floor || ''));
+            const planSite = draft ? draft.site : a.Site;
+            const planSt = planStatus(planSite, planFloor);
             return {
                 a, row, p, sites, mine, others, unmapped, missing, wfh, status, draft,
+                planIssue: planSt.all.length > 0 && planSt.missing.length > 0,
                 propSite: draft ? draft.site : a.Site,
                 mismatch: !!p && !mine && sites.length > 0,
                 siteDevices: total,
@@ -1511,7 +1515,7 @@
             };
         }
 
-        const rvMatch = (m, f) => f === 'all' ? true : f === 'attention' ? (m.status === 'changed' || (m.status === 'pending' && (m.mismatch || m.unmapped.length > 0))) : m.status === f;
+        const rvMatch = (m, f) => f === 'all' ? true : f === 'plans' ? m.planIssue : f === 'attention' ? (m.status === 'changed' || (m.status === 'pending' && (m.mismatch || m.unmapped.length > 0))) : m.status === f;
 
         function updateReviewCount() {
             const el = document.getElementById('review-count');
@@ -1589,7 +1593,7 @@
             const wfsKeys = new Set(splitApps(m.main && m.main.apps).map(appKey));
             const body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Sites</div>${siteChips.length ? chipsHtml(siteChips, 6) : '<span class="rv-dim">WFH devices only</span>'}</div>
                 <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div><span class="rv-val">${esc(m.main ? floorsOf(m.main) : '') || '&mdash;'}</span></div>
-                ${m.main ? plansRowHtml(m.main.site, floorsOf(m.main)) : ''}
+                ${m.main ? plansRowHtml(m.main.site, floorsOf(m.main), '') : ''}
                 ${appsRowHtml('WFS Apps', 'fa-cogs', '', m.main && m.main.apps ? m.main.apps : '', null)}
                 ${appsRowHtml('WFH Apps', 'fa-house-laptop', '', m.wfh && m.wfh.apps ? m.wfh.apps : '', wfsKeys)}`;
             const btn = (cls, act, icon, label) => `<button class="card-action-btn ${cls}" type="button" data-act="${act}" data-conv="${esc(m.conv)}" title="${label}"><i class="fas ${icon}"></i><span>${label}</span></button>`;
@@ -1674,6 +1678,7 @@
             const badges = [`<span class="card-badge ${bd[0]}">${bd[1]}</span>`];
             if (a.Convention) badges.push(`<span class="card-badge">${esc(String(a.Convention).trim())}</span>`);
             if (m.draft) badges.push('<span class="card-badge info"><i class="fas fa-pen"></i> Edited</span>');
+            if (m.planIssue) badges.push('<span class="card-badge warn"><i class="fas fa-map"></i> Plans not matched</span>');
             if (m.mismatch) badges.push('<span class="card-badge warn"><i class="fas fa-triangle-exclamation"></i> Site not seen in PDQ</span>');
             const selectable = m.p && m.status !== 'approved';
             const check = selectable ? `<input type="checkbox" class="rv-check" data-id="${esc(a.id)}" aria-label="Select ${esc(a.Name)}"${reviewSel.has(a.id) ? ' checked' : ''}>` : '';
@@ -1682,7 +1687,8 @@
             if (!m.p) {
                 body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-circle-info"></i> PDQ</div><span class="rv-dim">No devices found in the PDQ reports for this convention.</span></div>
                         <div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Site</div><span class="rv-val">${esc(a.Site)}</span></div>
-                        <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div><span class="rv-val">${esc(a.Floor) || '&mdash;'}</span></div>`;
+                        <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div><span class="rv-val">${esc(a.Floor) || '&mdash;'}</span></div>
+                        ${plansRowHtml(a.Site, a.Floor, a.FloorPlanURLs)}`;
             } else {
                 const siteChips = m.sites.slice(0, 6).map(e => ({ text: (e.site || 'Code ' + e.code) + ' · ' + e.n + (e.hq && !e.cc ? ' HQ' : e.cc && !e.hq ? ' CC' : ''), cls: e === m.mine ? 'mine' : (e.site ? '' : 'warn') }));
                 const floorCur = String(a.Floor || '');
@@ -1691,7 +1697,7 @@
                 const siteHtml = norm(m.propSite) === norm(a.Site) ? `<span class="rv-val">${esc(a.Site)}</span>` : `<span class="rv-val">${esc(a.Site)}</span><i class="fas fa-arrow-right rv-arrow"></i><span class="rv-val rv-new">${esc(m.propSite)}</span>`;
                 body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Site</div>${siteHtml}${siteChips.length ? chipsHtml(siteChips, 6) : ''}</div>
                         <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div>${floorHtml}</div>
-                        ${plansRowHtml(m.propSite, m.propFloor)}
+                        ${plansRowHtml(m.propSite, m.propFloor, a.FloorPlanURLs)}
                         ${appsRowHtml('WFS Apps', 'fa-cogs', a.SoftwareApps, m.propWfs, null)}
                         ${appsRowHtml('WFH Apps', 'fa-house-laptop', a.WFHApps, m.propWfh, wfsKeys)}`;
                 if (m.status !== 'approved') {
@@ -1928,11 +1934,13 @@
             const found = all.filter(f => idx.has(norm(site) + '|' + f.toUpperCase()));
             return { all, found, missing: all.filter(f => !found.includes(f)) };
         }
-        function plansRowHtml(site, floorsText) {
+        function plansRowHtml(site, floorsText, curUrls) {
             const ps = planStatus(site, floorsText);
             if (!ps.all.length) return '';
             const chips = ps.all.map(f => ps.missing.includes(f) ? { text: f + ' · no plan', cls: 'warn' } : { text: f, cls: 'mine' });
-            return `<div class="rv-row"><div class="rv-label"><i class="fas fa-map"></i> Floor plans</div>${chipsHtml(chips)}${ps.missing.length ? '<div class="rv-dim" style="margin-top:6px">Current plans are kept until every floor has a plan.</div>' : ''}</div>`;
+            const cur = String(curUrls || '').split(',').map(x => x.trim()).filter(Boolean).length;
+            const note = ps.missing.length ? `<div class="rv-dim" style="margin-top:6px;color:var(--warning-color,#f59e0b)"><i class="fas fa-triangle-exclamation"></i> Not matched: ${esc(ps.missing.join(', '))} ${ps.missing.length > 1 ? 'have' : 'has'} no plan in Floor Plans. ${cur ? 'Keeping the current ' + cur + ' plan' + (cur > 1 ? 's' : '') + ' as is.' : 'No plans on this account.'}</div>` : '';
+            return `<div class="rv-row"><div class="rv-label"><i class="fas fa-map"></i> Floor plans</div>${chipsHtml(chips)}${note}</div>`;
         }
         function planRowHtml(site, floor, url) {
             return `<div class="plans-row"><input type="text" class="pl-site" list="rv-sites-datalist" value="${esc(site)}" placeholder="Site"><input type="text" class="pl-floor" value="${esc(floor)}" placeholder="Floor" maxlength="12"><input type="text" class="pl-url" value="${esc(url)}" placeholder="Plan image link"><div class="pl-tools">${/^https?:/i.test(url) ? `<a href="${esc(url)}" target="_blank" rel="noopener" title="Open"><i class="fas fa-up-right-from-square"></i></a>` : ''}<button type="button" class="pl-del" title="Remove"><i class="fas fa-trash"></i></button></div></div>`;
