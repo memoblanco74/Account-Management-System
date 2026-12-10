@@ -253,7 +253,7 @@
       .permission-item { display: flex; align-items: center; margin-bottom: 12px; }
       .permission-item input[type="checkbox"] { width: 20px; height: 20px; margin-right: 12px; cursor: pointer; accent-color: var(--primary-accent-color); }
       .permission-item label { margin-bottom: 0; font-weight: 500; cursor: pointer; }
-      .placeholder { color: var(--text-muted); text-align: center; padding: 60px 20px; font-size: 1.2rem; width: 100%; grid-column: 1 / -1; background: rgba(0,0,0,0.02); border-radius: 16px; border: 2px dashed var(--glass-border); }
+      .placeholder { box-sizing: border-box; color: var(--text-muted); text-align: center; padding: 60px 20px; font-size: 1.2rem; width: 100%; grid-column: 1 / -1; background: rgba(0,0,0,0.02); border-radius: 16px; border: 2px dashed var(--glass-border); }
       .theme-switcher-container { display: flex; align-items: center; gap: 10px; color: var(--text-color); background: rgba(0,0,0,0.05); padding: 5px 12px; border-radius: 20px; border: 1px solid var(--glass-border); }
       .theme-switcher { appearance: none; width: 44px; height: 22px; background-color: rgba(0,0,0,0.2); border-radius: 11px; position: relative; cursor: pointer; margin: 0; transition: background 0.3s; }
       .theme-switcher::before { content: ''; position: absolute; width: 18px; height: 18px; border-radius: 50%; background-color: white; top: 2px; left: 2px; transition: transform .3s cubic-bezier(0.4, 0.0, 0.2, 1); box-shadow: 0 2px 5px rgba(0,0,0,0.2); }
@@ -535,6 +535,66 @@
         .modal-content, .modal-content.large { background: var(--bg-color); border-radius: 22px 22px 0 0; padding: 56px 16px calc(20px + env(safe-area-inset-bottom)); transform: translateY(40px); transition: transform .3s ease-out; }
         .modal:not(.hidden) .modal-content { animation: none; transform: translateY(0); }
       }
+
+      .review-container { display: block; }
+      .rv-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-bottom: 14px; }
+      .rv-toolbar .search-box { flex: 1 1 240px; }
+      .rv-toolbar .search-box input { padding-left: 42px; }
+      .rv-filters { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
+      .rv-filters::-webkit-scrollbar { display: none; }
+      .rv-filters button { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+      .rv-filters button b { font-size: .85em; opacity: .75; }
+      .sort-buttons.rv-filters button.active { opacity: 1; color: #fff; background: linear-gradient(135deg, var(--primary-accent-color), var(--violet)); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--primary-accent-color) 65%, transparent), inset 0 1px 0 rgba(255,255,255,.28); }
+      .rv-select { padding: 10px 12px; border-radius: 8px; background: var(--input-bg-color); border: 1px solid var(--input-border-color); color: var(--text-color); font-family: inherit; font-weight: 600; max-width: 100%; }
+      .rv-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .rv-note { margin: 0 0 16px; font-size: .85em; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
+      .rv-note .lg { display: inline-flex; align-items: center; gap: 6px; }
+      .rv-card .ac-stock .num small { font-size: .5em; font-weight: 600; color: var(--text-muted); margin: 0 6px 0 3px; text-transform: uppercase; letter-spacing: .07em; }
+      .rv-row { padding: 11px 0; border-bottom: 1px dashed var(--border-color); }
+      .rv-row:last-child { border-bottom: none; }
+      .rv-label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: .75em; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); }
+      .rv-label i { width: 16px; text-align: center; color: var(--tc); }
+      .rv-val { font-weight: 700; color: var(--header-color); word-break: break-word; }
+      .rv-arrow { color: var(--text-muted); margin: 0 6px; }
+      .rv-new { color: #22c55e; }
+      .rv-dim { color: var(--text-muted); font-size: .85em; }
+      .rv-chips { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+      .rv-chips:first-child { margin-top: 0; }
+      .rv-chips.collapsed .rv-chip.over { display: none; }
+      .rv-chip { max-width: 100%; padding: 4px 10px; border-radius: 99px; font-size: .78em; font-weight: 600; line-height: 1.3; background: var(--tertiary-bg-color); border: 1px solid var(--border-color); color: var(--text-color); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .rv-chip.add { background: color-mix(in srgb, #22c55e 16%, transparent); border-color: color-mix(in srgb, #22c55e 42%, transparent); color: color-mix(in srgb, #16a34a 80%, var(--header-color)); }
+      .rv-chip.del { background: color-mix(in srgb, #ef4444 14%, transparent); border-color: color-mix(in srgb, #ef4444 40%, transparent); color: color-mix(in srgb, #dc2626 80%, var(--header-color)); text-decoration: line-through; }
+      .rv-chip.xtra { background: color-mix(in srgb, var(--violet) 16%, transparent); border-color: color-mix(in srgb, var(--violet) 42%, transparent); color: color-mix(in srgb, var(--violet) 80%, var(--header-color)); }
+      .rv-chip.mine { background: color-mix(in srgb, var(--primary-accent-color) 16%, transparent); border-color: color-mix(in srgb, var(--primary-accent-color) 42%, transparent); color: var(--primary-accent-color); }
+      .rv-chip.warn { background: color-mix(in srgb, #f59e0b 16%, transparent); border-color: color-mix(in srgb, #f59e0b 45%, transparent); color: color-mix(in srgb, #d97706 80%, var(--header-color)); cursor: pointer; }
+      .rv-chip.more { cursor: pointer; background: transparent; border-style: dashed; font-family: inherit; }
+      .rv-chips:not(.collapsed) .rv-chip.more { display: none; }
+      .rv-addcard { display: flex; align-items: flex-start; gap: 10px; margin-top: 8px; padding: 10px 12px; border-radius: 12px; font-size: .88em; background: color-mix(in srgb, var(--tc) 8%, transparent); border: 1px dashed color-mix(in srgb, var(--tc) 40%, transparent); cursor: pointer; }
+      .rv-addcard input[type="checkbox"] { margin-top: 1px; }
+      .card-badge.ok { background: color-mix(in srgb, #22c55e 15%, transparent); color: #22c55e; border-color: color-mix(in srgb, #22c55e 38%, transparent); }
+      .card-badge.warn { background: color-mix(in srgb, #f59e0b 15%, transparent); color: #f59e0b; border-color: color-mix(in srgb, #f59e0b 40%, transparent); }
+      .card-badge.info { background: color-mix(in srgb, var(--primary-accent-color) 15%, transparent); color: var(--primary-accent-color); border-color: color-mix(in srgb, var(--primary-accent-color) 38%, transparent); }
+      .card-badge.mute { background: color-mix(in srgb, var(--secondary-color) 18%, transparent); color: var(--text-muted); border-color: color-mix(in srgb, var(--secondary-color) 40%, transparent); }
+      .rv-card .ac-footer .card-action-btn.skip { background: var(--tertiary-bg-color) !important; color: var(--text-color); }
+      .accounts-grid .account-card input.rv-check { position: absolute; top: 14px; right: 14px; left: auto; transform: none; z-index: 3; }
+      #review-btn.active { opacity: 1; color: #fff; outline: none; background: linear-gradient(135deg, var(--primary-accent-color), var(--violet)); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--primary-accent-color) 65%, transparent), inset 0 1px 0 rgba(255,255,255,.28); }
+      .rv-extras { margin-top: 6px; }
+      .rv-extras .rv-addrow { display: grid; grid-template-columns: auto 1fr; gap: 6px 10px; align-items: center; padding: 12px; margin-top: 10px; border-radius: 12px; background: var(--secondary-bg-color); border: 1px dashed var(--border-color); }
+      .rv-extras .rv-addrow input[type="text"] { grid-column: 1 / -1; }
+      .codes-list { display: grid; gap: 10px; margin: 14px 0; }
+      .codes-row { display: grid; grid-template-columns: 76px 1fr auto; gap: 10px; align-items: center; }
+      .codes-row .cd-meta { font-size: .8em; color: var(--text-muted); white-space: nowrap; }
+      @media (max-width: 768px) {
+        .sidebar-btn { font-size: .68rem; padding: 6px 2px; }
+        .accounts-grid { grid-template-columns: minmax(0, 1fr); }
+        .accounts-grid > * { min-width: 0; }
+        .sidebar-footer .sidebar-btn .lbl { white-space: nowrap; }
+        .rv-toolbar { gap: 10px; }
+        .rv-toolbar .rv-select, .rv-toolbar .rv-actions { flex: 1 1 100%; }
+        .rv-actions .action-btn { flex: 1; justify-content: center; }
+        .codes-row { grid-template-columns: 64px 1fr; }
+        .codes-row .cd-meta { grid-column: 1 / -1; padding-left: 74px; margin-top: -4px; }
+      }
       @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; transition-duration: .01ms !important; scroll-behavior: auto !important; } }
     </style>
 </head>
@@ -590,6 +650,7 @@
             <div class="sidebar-footer">
                 <button id="manage-users-btn" class="sidebar-btn" style="display: none;"><i class="fas fa-users-cog"></i> <span class="lbl">Users</span></button>
                 <button type="button" class="sidebar-btn install-btn hidden"><i class="fas fa-download"></i> <span class="lbl">Install</span></button>
+                <button type="button" id="review-btn" class="sidebar-btn" style="display: none;"><i class="fas fa-clipboard-check"></i> <span class="lbl">Review <span id="review-count"></span></span></button>
                 <button type="button" id="archive-btn" class="sidebar-btn"><i class="fas fa-box-archive"></i> <span class="lbl">Archive <span id="archive-count"></span></span></button>
                 <button id="view-logs-btn" class="sidebar-btn"><i class="fas fa-history"></i> <span class="lbl">Logs</span></button>
                 <button id="session-btn" class="sidebar-btn"><i class="fas fa-sign-in-alt"></i> <span class="lbl">Login</span></button>
@@ -637,6 +698,26 @@
                 <div id="accounts-grid" class="accounts-grid">
                     <p class="placeholder">Please select a site from the sidebar to view accounts.</p>
                 </div>
+            </section>
+
+
+            <section id="review-container" class="review-container hidden" aria-label="Review">
+                <div id="review-summary" class="summary-grid"></div>
+                <div class="accounts-toolbar rv-toolbar">
+                    <div class="search-box">
+                        <i class="fas fa-search"></i>
+                        <input type="text" id="review-search" placeholder="Filter by name or convention...">
+                    </div>
+                    <div id="review-filters" class="sort-buttons rv-filters"></div>
+                    <select id="review-site-filter" class="rv-select" aria-label="Filter by site"></select>
+                    <div class="rv-actions">
+                        <input type="checkbox" id="review-select-all" title="Select all shown" aria-label="Select all shown">
+                        <button type="button" id="review-bulk-btn" class="action-btn add-btn" disabled><i class="fas fa-check-double"></i> <span class="lbl">Approve selected</span></button>
+                        <button type="button" id="review-codes-btn" class="action-btn"><i class="fas fa-hashtag"></i> <span class="lbl">Site Codes</span></button>
+                    </div>
+                </div>
+                <p id="review-note" class="rv-note"></p>
+                <div id="review-grid" class="accounts-grid"></div>
             </section>
 
             <div id="account-details-wrapper" class="details-wrapper glass-panel hidden">
@@ -725,6 +806,53 @@
                     <button type="submit" id="save-btn" class="action-btn add-btn"><i class="fas fa-save"></i> Save Changes</button>
                 </div>
             </form>
+        </div>
+    </div>
+
+
+    <div id="review-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="document.getElementById('review-modal').classList.add('hidden')">×</span>
+            <h2 id="rv-modal-title"><i class="fas fa-clipboard-check"></i> Review</h2>
+            <form id="review-form" novalidate>
+                <input type="hidden" id="rv-id">
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="rv-site">Site:</label>
+                        <input list="rv-sites-datalist" id="rv-site" placeholder="Select or type...">
+                        <datalist id="rv-sites-datalist"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="rv-floor">Floors:</label>
+                        <input type="text" id="rv-floor" placeholder="T20 | B11">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="rv-wfs">WFS Apps (comma-separated):</label>
+                    <textarea id="rv-wfs" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="rv-wfh">WFH Apps (comma-separated):</label>
+                    <textarea id="rv-wfh" rows="4"></textarea>
+                </div>
+                <div id="rv-extras" class="rv-extras"></div>
+                <div class="form-buttons">
+                    <button type="submit" class="action-btn" style="background: linear-gradient(135deg, #22c55e, #15803d);"><i class="fas fa-check"></i> Approve</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="codes-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="document.getElementById('codes-modal').classList.add('hidden')">×</span>
+            <h2><i class="fas fa-hashtag"></i> Site Codes</h2>
+            <p class="rv-note">The number after C or H in a computer name (<span style="white-space:nowrap">C<b>1</b>T-20A20-GBA</span>) is the site code. Type the site name for each code.</p>
+            <div id="codes-list" class="codes-list"></div>
+            <div class="form-buttons">
+                <button type="button" id="codes-add-btn" class="action-btn" style="background: var(--secondary-color);"><i class="fas fa-plus"></i> Add code</button>
+                <button type="button" id="codes-save-btn" class="action-btn add-btn"><i class="fas fa-save"></i> Save</button>
+            </div>
         </div>
     </div>
 
@@ -955,6 +1083,7 @@
 
             document.getElementById('search-input').addEventListener('input', handleSearch);
             document.getElementById('archive-btn').addEventListener('click', showArchiveView);
+            initReviewEvents();
             document.getElementById('sort-asc-btn').addEventListener('click', () => sortAccounts('asc'));
             document.getElementById('sort-desc-btn').addEventListener('click', () => sortAccounts('desc'));
 
@@ -1007,6 +1136,7 @@
             document.getElementById('login-container').classList.add('hidden');
             document.getElementById('dashboard-layout').classList.remove('hidden');
             initializeFullDashboard();
+            loadReview(false).then(() => { if (showReview) renderReview(); });
         }
 
         function showLoginPrompt() {
@@ -1050,12 +1180,16 @@
             currentUser = null;
             currentSite = null;
             showArchive = false;
+            showReview = false;
+            reviewData = null;
+            reviewMap = new Map();
+            reviewSel.clear();
             rawAccounts = [];
             companyData = [];
             currentAccounts = [];
             activityLogs = [];
             usersDB = {};
-            ['sites-list', 'accounts-grid', 'account-details-container', 'logs-container', 'users-list-container'].forEach(id => document.getElementById(id).innerHTML = '');
+            ['sites-list', 'accounts-grid', 'review-grid', 'account-details-container', 'logs-container', 'users-list-container'].forEach(id => document.getElementById(id).innerHTML = '');
             document.querySelectorAll('.modal, .details-wrapper').forEach(el => el.classList.add('hidden'));
             document.getElementById('search-input').value = '';
             showLoginPrompt();
@@ -1071,6 +1205,10 @@
 
         function renderView() {
             const term = searchTerm();
+            if (term) showReview = false;
+            document.getElementById('accounts-container').classList.toggle('hidden', showReview);
+            document.getElementById('review-container').classList.toggle('hidden', !showReview);
+            document.getElementById('review-btn').classList.toggle('active', showReview);
             const archived = rawAccounts.filter(a => a.archivedAt);
             document.getElementById('archive-count').textContent = archived.length ? `(${archived.length})` : '';
             document.getElementById('archive-btn').classList.toggle('active', showArchive && !term);
@@ -1079,7 +1217,7 @@
             document.querySelectorAll('.site-item').forEach(item => {
                 const count = matches.filter(a => a.Site === item.dataset.site && !a.archivedAt).length;
                 item.classList.toggle('match', count > 0);
-                item.classList.toggle('active', !term && !showArchive && item.dataset.site === currentSite);
+                item.classList.toggle('active', !term && !showArchive && !showReview && item.dataset.site === currentSite);
                 item.querySelector('.match-count')?.remove();
                 if (count) item.insertAdjacentHTML('beforeend', `<span class="match-count">${count}</span>`);
             });
@@ -1089,6 +1227,9 @@
                 title.textContent = `Search results (${matches.length})`;
                 populateAccountsGrid(matches);
                 document.querySelector('.site-item.match')?.scrollIntoView({ block: 'nearest' });
+            } else if (showReview) {
+                title.textContent = 'Review';
+                renderReview();
             } else if (showArchive) {
                 title.textContent = 'Archive';
                 populateAccountsGrid(archived);
@@ -1102,7 +1243,7 @@
                 document.getElementById('accounts-grid').innerHTML = '<p class="placeholder">Please select a site from the sidebar to view accounts.</p>';
             }
             document.querySelector('.site-item.active')?.scrollIntoView({ block: 'nearest', inline: 'center' });
-            const canAdd = !!(currentUser && currentUser.canAdd && currentSite && !term && !showArchive);
+            const canAdd = !!(currentUser && currentUser.canAdd && currentSite && !term && !showArchive && !showReview);
             document.getElementById('add-account-btn').disabled = !canAdd;
             renderSummary();
             movePill();
@@ -1111,6 +1252,7 @@
         function showArchiveView() {
             document.getElementById('search-input').value = '';
             showArchive = true;
+            showReview = false;
             renderView();
         }
 
@@ -1161,6 +1303,7 @@
             document.getElementById('add-site-btn').style.display = perms.canAdd ? 'block' : 'none';
             document.getElementById('export-btn').style.display = isLoggedIn ? 'inline-flex' : 'none';
             document.getElementById('manage-users-btn').style.display = perms.canManageUsers ? '' : 'none';
+            document.getElementById('review-btn').style.display = perms.canEdit ? '' : 'none';
 
             document.querySelectorAll('.card-action-btn.edit').forEach(btn => btn.style.display = perms.canEdit ? 'flex' : 'none');
             document.querySelectorAll('.card-action-btn.move-copy').forEach(btn => btn.style.display = perms.canEdit ? 'flex' : 'none');
@@ -1250,9 +1393,406 @@
             if (b) showArchiveView();
         });
 
+        let showReview = false;
+        let reviewData = null;
+        let reviewMap = new Map();
+        let reviewFilter = 'pending';
+        const reviewSel = new Set();
+        const norm = v => String(v ?? '').trim().toLowerCase();
+        const splitApps = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
+        const appKey = v => String(v).toLowerCase().replace(/[0-9][0-9.]*/g, '').replace(/[^a-z؀-ۿ]+/g, ' ').trim();
+        const RV_FILTERS = [['pending', 'Pending'], ['attention', 'Attention'], ['approved', 'Approved'], ['skipped', 'Skipped'], ['nopdq', 'No PDQ'], ['all', 'All']];
+        const floorsOf = e => {
+            const f = (e && e.floors) || [];
+            const keep = f.filter(x => x.n >= 2);
+            return (keep.length ? keep : f.slice(0, 1)).map(x => x.f).join(' | ');
+        };
+
+        function reviewModel(a) {
+            const row = reviewMap.get(a.id) || null;
+            const p = row && row.proposal ? row.proposal : null;
+            const sites = p ? p.sites : [];
+            const total = sites.reduce((t, e) => t + e.n, 0);
+            const cur = norm(a.Site);
+            const mine = sites.find(e => e.site && norm(e.site) === cur) || null;
+            const sug = e => e.n >= 3 || (total > 0 && e.n / total >= 0.2);
+            const others = sites.filter(e => e !== mine && sug(e));
+            const unmapped = others.filter(e => !e.site);
+            const missing = others.filter(e => e.site && !rawAccounts.some(x => !x.archivedAt && norm(x.Name) === norm(a.Name) && norm(x.Site) === norm(e.site)));
+            const wfh = p && p.wfh ? p.wfh : null;
+            const status = !p ? 'nopdq' : row.status === 'approved' ? (row.changed ? 'changed' : 'approved') : row.status === 'skipped' ? 'skipped' : 'pending';
+            return {
+                a, row, p, sites, mine, others, unmapped, missing, wfh, status,
+                mismatch: !!p && !mine && sites.length > 0,
+                siteDevices: total,
+                wfhDevices: wfh ? wfh.n : 0,
+                propFloor: (mine ? floorsOf(mine) : '') || String(a.Floor || ''),
+                propWfs: mine && mine.apps ? mine.apps : null,
+                propWfh: wfh && wfh.apps ? wfh.apps : null
+            };
+        }
+
+        const rvMatch = (m, f) => f === 'all' ? true : f === 'attention' ? (m.status === 'changed' || (m.status === 'pending' && (m.mismatch || m.unmapped.length > 0))) : m.status === f;
+
+        function updateReviewCount() {
+            const el = document.getElementById('review-count');
+            if (!el) return;
+            if (!reviewData || !currentUser || !currentUser.canEdit) { el.textContent = ''; return; }
+            const n = rawAccounts.filter(a => !a.archivedAt).map(reviewModel).filter(m => m.status === 'pending').length;
+            el.textContent = n ? '(' + n + ')' : '';
+        }
+
+        async function loadReview(render = true) {
+            if (!currentUser || !currentUser.canEdit) { reviewData = null; reviewMap = new Map(); updateReviewCount(); return; }
+            try {
+                reviewData = await rpc('acc_review_data');
+            } catch (err) {
+                if (err.message === 'Invalid username or password.') handleLogout(); else showError(err);
+                return;
+            }
+            reviewMap = new Map(reviewData.rows.map(r => [r.id, r]));
+            updateReviewCount();
+            if (showReview && render) renderReview();
+        }
+
+        function showReviewView() {
+            document.getElementById('search-input').value = '';
+            showArchive = false;
+            showReview = true;
+            renderView();
+            loadReview();
+        }
+
+        function chipsHtml(items, limit = 8) {
+            if (!items.length) return '';
+            const hidden = Math.max(0, items.length - limit);
+            return `<div class="rv-chips${hidden ? ' collapsed' : ''}">` + items.map((c, i) => `<span class="rv-chip ${c.cls || ''}${i >= limit ? ' over' : ''}" title="${esc(c.text)}">${c.cls === 'add' ? '+ ' : ''}${esc(c.text)}</span>`).join('') + (hidden ? `<button type="button" class="rv-chip more">+${hidden} more</button>` : '') + '</div>';
+        }
+
+        function appsRowHtml(label, icon, curText, propText, wfsKeys) {
+            const cur = splitApps(curText);
+            const prop = propText == null ? null : splitApps(propText);
+            if (!prop) {
+                return `<div class="rv-row"><div class="rv-label"><i class="fas ${icon}"></i> ${label}</div>${cur.length ? chipsHtml(cur.map(t => ({ text: t }))) : '<span class="rv-dim">Empty</span>'}<div class="rv-dim" style="margin-top:6px">Not enough PDQ devices to propose a list</div></div>`;
+            }
+            const curKeys = new Set(cur.map(appKey));
+            const propKeys = new Set(prop.map(appKey));
+            const chips = prop.map(t => {
+                const k = appKey(t);
+                const cls = !curKeys.has(k) && cur.length ? 'add' : (wfsKeys && !wfsKeys.has(k) ? 'xtra' : '');
+                return { text: t, cls };
+            }).concat(cur.filter(t => !propKeys.has(appKey(t))).map(t => ({ text: t, cls: 'del' })));
+            return `<div class="rv-row"><div class="rv-label"><i class="fas ${icon}"></i> ${label}</div>${chipsHtml(chips)}</div>`;
+        }
+
+        function reviewCardHtml(m) {
+            const a = m.a;
+            const imgUrl = a.Image && !String(a.Image).startsWith('file://') ? formatDriveLink(a.Image) : avatarFor(a.Name);
+            const badgeMap = { pending: ['info', 'Pending'], approved: ['ok', 'Approved'], changed: ['warn', 'PDQ changed since approval'], skipped: ['mute', 'Skipped'], nopdq: ['mute', 'No PDQ data'] };
+            const bd = badgeMap[m.status];
+            const badges = [`<span class="card-badge ${bd[0]}">${bd[1]}</span>`];
+            if (a.Convention) badges.push(`<span class="card-badge">${esc(String(a.Convention).trim())}</span>`);
+            if (m.mismatch) badges.push('<span class="card-badge warn"><i class="fas fa-triangle-exclamation"></i> Site not seen in PDQ</span>');
+            const selectable = m.p && m.status !== 'approved';
+            const check = selectable ? `<input type="checkbox" class="rv-check" data-id="${esc(a.id)}" aria-label="Select ${esc(a.Name)}"${reviewSel.has(a.id) ? ' checked' : ''}>` : '';
+            const pct = (m.siteDevices + m.wfhDevices) ? Math.round(m.siteDevices * 100 / (m.siteDevices + m.wfhDevices)) : 0;
+            let body = '';
+            if (!m.p) {
+                body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-circle-info"></i> PDQ</div><span class="rv-dim">No devices found in the PDQ reports for this convention.</span></div>
+                        <div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Site</div><span class="rv-val">${esc(a.Site)}</span></div>
+                        <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div><span class="rv-val">${esc(a.Floor) || '&mdash;'}</span></div>`;
+            } else {
+                const siteChips = m.sites.slice(0, 6).map(e => ({ text: (e.site || 'Code ' + e.code) + ' · ' + e.n + (e.hq && !e.cc ? ' HQ' : e.cc && !e.hq ? ' CC' : ''), cls: e === m.mine ? 'mine' : (e.site ? '' : 'warn') }));
+                const floorCur = String(a.Floor || '');
+                const floorHtml = norm(floorCur) === norm(m.propFloor) ? `<span class="rv-val">${esc(floorCur) || '&mdash;'}</span>` : `<span class="rv-val">${esc(floorCur) || '&mdash;'}</span><i class="fas fa-arrow-right rv-arrow"></i><span class="rv-val rv-new">${esc(m.propFloor)}</span>`;
+                const wfsKeys = new Set(splitApps(m.propWfs != null ? m.propWfs : a.SoftwareApps).map(appKey));
+                body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Site</div><span class="rv-val">${esc(a.Site)}</span>${siteChips.length ? chipsHtml(siteChips, 6) : ''}</div>
+                        <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div>${floorHtml}</div>
+                        ${appsRowHtml('WFS Apps', 'fa-cogs', a.SoftwareApps, m.propWfs, null)}
+                        ${appsRowHtml('WFH Apps', 'fa-house-laptop', a.WFHApps, m.propWfh, wfsKeys)}`;
+                if (m.status !== 'approved') {
+                    const adds = m.missing.map(e => `<label class="rv-addcard"><input type="checkbox" data-code="${esc(e.code)}" checked><span>Add a card in <b>${esc(e.site)}</b>${floorsOf(e) ? ' &middot; floors ' + esc(floorsOf(e)) : ''} &middot; ${e.n} devices</span></label>`).join('');
+                    const warn = m.unmapped.map(e => `<span class="rv-chip warn" data-rv-codes="1">Code ${esc(e.code)} &middot; ${e.n} devices &mdash; not linked to a site</span>`).join('');
+                    if (adds || warn) body += `<div class="rv-row">${adds}${warn ? `<div class="rv-chips" style="margin-top:8px">${warn}</div>` : ''}</div>`;
+                }
+            }
+            const btn = (cls, act, icon, label) => `<button class="card-action-btn ${cls}" type="button" data-act="${act}" data-id="${esc(a.id)}" title="${label}"><i class="fas ${icon}"></i><span>${label}</span></button>`;
+            let footer = '';
+            if (m.p) {
+                if (m.status !== 'approved') footer += btn('details', 'approve', 'fa-check', 'Approve');
+                footer += btn('edit', 'edit', 'fa-pen-to-square', 'Edit');
+                footer += m.status === 'pending' ? btn('skip', 'skip', 'fa-forward', 'Skip') : (m.status === 'nopdq' ? '' : btn('skip', 'reopen', 'fa-rotate-left', 'Reopen'));
+            }
+            return `<div class="account-card rv-card" data-id="${esc(a.id)}" style="--tc:${siteColor(a.Site)}">
+                ${check}
+                <div class="ac-head">
+                    <img src="${esc(imgUrl)}" alt="${esc(a.Name)}" class="account-card-image" loading="lazy" onerror="this.onerror=null;this.src=avatarFor(this.alt)">
+                    <div class="ac-title"><span class="ac-type">${esc(a.Site || 'Account')}</span><h4>${esc(a.Name)}</h4></div>
+                    <div class="card-badges">${badges.join('')}</div>
+                    ${m.p ? `<div class="ac-stock"><span class="cap">PDQ devices</span><span class="num">${m.siteDevices}<small>site</small>${m.wfhDevices}<small>WFH</small></span><div class="bar"><i style="--w:${pct}%"></i></div></div>` : ''}
+                </div>
+                <div class="ac-body">${body}</div>
+                ${footer ? `<div class="ac-footer">${footer}</div>` : ''}
+            </div>`;
+        }
+
+        function renderReview() {
+            const grid = document.getElementById('review-grid');
+            if (!reviewData) { grid.innerHTML = '<p class="placeholder">Loading PDQ proposals...</p>'; return; }
+            const models = rawAccounts.filter(a => !a.archivedAt).map(reviewModel);
+            const count = f => models.filter(m => rvMatch(m, f)).length;
+            const withPdq = models.filter(m => m.p).length || 1;
+            const pend = count('pending'), appr = count('approved'), att = count('attention');
+            const unm = reviewData.codes.filter(c => !c.site && c.devices > 0).length;
+            const cards = [
+                { c: '#3b82f6', ico: 'fa-hourglass-half', t: 'Pending', n: pend, sub: 'of ' + withPdq + ' with PDQ data', p: pend * 100 / withPdq },
+                { c: '#22c55e', ico: 'fa-circle-check', t: 'Approved', n: appr, sub: 'Reviewed', p: appr * 100 / withPdq },
+                { c: '#f59e0b', ico: 'fa-triangle-exclamation', t: 'Attention', n: att, sub: 'Show', p: att * 100 / withPdq, act: 'attention' },
+                { c: '#8b5cf6', ico: 'fa-hashtag', t: 'Unlinked codes', n: unm, sub: 'Site Codes', p: unm ? 100 : 0, act: 'codes' }
+            ];
+            document.getElementById('review-summary').innerHTML = cards.map(k => `<div class="summary-card" style="--tc:${k.c};--pct:${Math.round(k.p)}">
+                <div class="summary-card-title"><span class="sc-ico"><i class="fas ${k.ico}"></i></span><span>${k.t}</span></div>
+                <div class="summary-card-count">${k.n}</div>
+                ${k.act ? `<button type="button" class="summary-subtitle" data-rv-action="${k.act}">${k.sub} <i class="fas fa-chevron-right indicator-icon"></i></button>` : `<span class="summary-subtitle">${esc(k.sub)}</span>`}
+            </div>`).join('');
+            document.getElementById('review-filters').innerHTML = RV_FILTERS.map(([k, l]) => `<button type="button" data-rv-filter="${k}" class="${reviewFilter === k ? 'active' : ''}">${l} <b>${count(k)}</b></button>`).join('');
+            const sel = document.getElementById('review-site-filter');
+            const keep = sel.value;
+            sel.innerHTML = '<option value="">All sites</option>' + companyData.map(d => `<option value="${esc(d.site)}">${esc(d.site)}</option>`).join('');
+            sel.value = companyData.some(d => d.site === keep) ? keep : '';
+            const q = norm(document.getElementById('review-search').value);
+            const list = models.filter(m => rvMatch(m, reviewFilter) && (!sel.value || m.a.Site === sel.value) && (!q || [m.a.Name, m.a.Convention].some(v => norm(v).includes(q))))
+                .sort((x, y) => String(x.a.Site).localeCompare(String(y.a.Site)) || String(x.a.Name).localeCompare(String(y.a.Name)));
+            grid.innerHTML = list.length ? list.map(reviewCardHtml).join('') : '<p class="placeholder">Nothing to show for this filter.</p>';
+            const at = reviewData.computed_at ? new Date(reviewData.computed_at).toLocaleString() : 'not yet';
+            document.getElementById('review-note').innerHTML = `<span>PDQ data processed: <b>${esc(at)}</b></span><span class="lg"><span class="rv-chip add">new</span><span class="rv-chip del">removed</span><span class="rv-chip xtra">WFH only</span></span>`;
+            const selAll = document.getElementById('review-select-all');
+            const sel2 = list.filter(m => m.p && m.status !== 'approved');
+            selAll.checked = sel2.length > 0 && sel2.every(m => reviewSel.has(m.a.id));
+            updateBulkBtn();
+            updateReviewCount();
+        }
+
+        function updateBulkBtn() {
+            const n = [...reviewSel].filter(id => reviewMap.get(id) && reviewMap.get(id).proposal).length;
+            const b = document.getElementById('review-bulk-btn');
+            b.disabled = !n;
+            b.querySelector('.lbl').textContent = n ? 'Approve selected (' + n + ')' : 'Approve selected';
+        }
+
+        function approvalPayload(m, card) {
+            const extras = [];
+            if (card) card.querySelectorAll('.rv-addcard input:checked').forEach(cb => {
+                const e = m.missing.find(x => x.code === cb.dataset.code);
+                if (!e) return;
+                const o = { site: e.site, floor: floorsOf(e) };
+                if (e.apps) o.software_apps = e.apps;
+                extras.push(o);
+            });
+            const pl = { id: m.a.id, floor: m.propFloor, extras };
+            if (m.propWfs != null) pl.software_apps = m.propWfs;
+            if (m.propWfh != null) pl.wfh_apps = m.propWfh;
+            return pl;
+        }
+
+        function applyLocal(id, pl) {
+            const a = rawAccounts.find(x => x.id === id);
+            if (a) {
+                if (pl.site) a.Site = pl.site;
+                if (pl.floor != null) a.Floor = pl.floor;
+                if (pl.software_apps != null) a.SoftwareApps = pl.software_apps;
+                if (pl.wfh_apps != null) a.WFHApps = pl.wfh_apps;
+            }
+            const r = reviewMap.get(id);
+            if (r) { r.status = 'approved'; r.changed = false; }
+        }
+
+        async function applyReview(pl) {
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            try {
+                const res = await rpc('acc_review_apply', pl);
+                if (res.created) {
+                    await fetchDataFromServer();
+                    await loadReview();
+                } else {
+                    applyLocal(pl.id, pl);
+                    renderReview();
+                }
+                showToast('success', res.created ? 'Approved and ' + res.created + ' card(s) added' : 'Approved');
+            } catch (err) {
+                if (err.message === 'Invalid username or password.') handleLogout(); else showError(err);
+            } finally {
+                document.getElementById('loading-overlay').classList.add('hidden');
+            }
+        }
+
+        async function setReviewStatus(ids, status) {
+            try {
+                await rpc('acc_review_set_status', { ids, status });
+                ids.forEach(id => {
+                    const r = reviewMap.get(id);
+                    if (r) { r.status = status === 'pending' ? null : status; r.changed = false; }
+                    reviewSel.delete(id);
+                });
+                renderReview();
+            } catch (err) {
+                showError(err);
+            }
+        }
+
+        function openReviewModal(id) {
+            const a = rawAccounts.find(x => x.id === id);
+            if (!a) return;
+            const m = reviewModel(a);
+            document.getElementById('rv-modal-title').innerHTML = '<i class="fas fa-clipboard-check"></i> ' + esc(a.Name);
+            document.getElementById('rv-id').value = id;
+            document.getElementById('rv-site').value = a.Site;
+            document.getElementById('rv-floor').value = m.propFloor;
+            document.getElementById('rv-wfs').value = m.propWfs != null ? m.propWfs : (a.SoftwareApps || '');
+            document.getElementById('rv-wfh').value = m.propWfh != null ? m.propWfh : (a.WFHApps || '');
+            const dl = document.getElementById('rv-sites-datalist');
+            dl.innerHTML = companyData.map(d => `<option value="${esc(d.site)}"></option>`).join('');
+            document.getElementById('rv-extras').innerHTML = m.missing.map(e => `<div class="rv-addrow"><input type="checkbox" data-code="${esc(e.code)}" checked><span>Add a card in <b>${esc(e.site)}</b> &middot; ${e.n} devices</span><input type="text" class="rv-extra-floor" data-code="${esc(e.code)}" value="${esc(floorsOf(e))}" placeholder="Floors"></div>`).join('');
+            document.getElementById('review-form').dataset.id = id;
+            document.getElementById('review-modal').classList.remove('hidden');
+        }
+
+        async function submitReviewForm(ev) {
+            ev.preventDefault();
+            const id = document.getElementById('rv-id').value;
+            const a = rawAccounts.find(x => x.id === id);
+            if (!a) return;
+            const m = reviewModel(a);
+            const extras = [];
+            document.querySelectorAll('#rv-extras .rv-addrow').forEach(row => {
+                const cb = row.querySelector('input[type="checkbox"]');
+                if (!cb.checked) return;
+                const e = m.missing.find(x => x.code === cb.dataset.code);
+                if (!e) return;
+                const o = { site: e.site, floor: row.querySelector('.rv-extra-floor').value.trim() };
+                if (e.apps) o.software_apps = e.apps;
+                extras.push(o);
+            });
+            const pl = {
+                id,
+                site: document.getElementById('rv-site').value.trim(),
+                floor: document.getElementById('rv-floor').value.trim(),
+                software_apps: document.getElementById('rv-wfs').value.trim(),
+                wfh_apps: document.getElementById('rv-wfh').value.trim(),
+                extras
+            };
+            document.getElementById('review-modal').classList.add('hidden');
+            await applyReview(pl);
+        }
+
+        async function approveSelected() {
+            const ids = [...reviewSel].filter(id => reviewMap.get(id) && reviewMap.get(id).proposal);
+            if (!ids.length) return;
+            const r = await Swal.fire({ title: 'Approve ' + ids.length + ' account(s)?', text: 'Floors and apps will be replaced with the PDQ proposals. Extra site cards are not created in bulk.', icon: 'question', showCancelButton: true, confirmButtonText: 'Approve', customClass: { popup: 'glass-panel' } });
+            if (!r.isConfirmed) return;
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            let ok = 0;
+            try {
+                for (const id of ids) {
+                    const a = rawAccounts.find(x => x.id === id);
+                    if (!a) continue;
+                    const m = reviewModel(a);
+                    const pl = approvalPayload(m, null);
+                    await rpc('acc_review_apply', pl);
+                    applyLocal(id, pl);
+                    reviewSel.delete(id);
+                    ok++;
+                }
+                showToast('success', ok + ' approved');
+            } catch (err) {
+                showError(err);
+            } finally {
+                document.getElementById('loading-overlay').classList.add('hidden');
+                renderReview();
+            }
+        }
+
+        function openCodesModal() {
+            if (!reviewData) return;
+            const dl = document.getElementById('rv-sites-datalist');
+            dl.innerHTML = companyData.map(d => `<option value="${esc(d.site)}"></option>`).join('');
+            document.getElementById('codes-list').innerHTML = reviewData.codes.map(c => codeRowHtml(c.code, c.site, c.devices ? c.devices + ' devices (' + c.cc + ' C / ' + c.hq + ' H)' : '', true)).join('');
+            document.getElementById('codes-modal').classList.remove('hidden');
+        }
+
+        function codeRowHtml(code, site, meta, locked) {
+            return `<div class="codes-row"><input type="text" class="cd-code" value="${esc(code)}" maxlength="4" placeholder="Code"${locked ? ' readonly' : ''}><input type="text" class="cd-site" list="rv-sites-datalist" value="${esc(site)}" placeholder="Site name"><span class="cd-meta">${esc(meta)}</span></div>`;
+        }
+
+        async function saveCodes() {
+            const codes = [...document.querySelectorAll('#codes-list .codes-row')].map(r => ({ code: r.querySelector('.cd-code').value.trim(), site: r.querySelector('.cd-site').value.trim() })).filter(c => c.code);
+            try {
+                await rpc('acc_site_codes_save', { codes });
+                document.getElementById('codes-modal').classList.add('hidden');
+                showToast('success', 'Site codes saved');
+                await loadReview();
+            } catch (err) {
+                showError(err);
+            }
+        }
+
+        function initReviewEvents() {
+            document.getElementById('review-btn').addEventListener('click', showReviewView);
+            document.getElementById('review-search').addEventListener('input', () => renderReview());
+            document.getElementById('review-site-filter').addEventListener('change', () => renderReview());
+            document.getElementById('review-codes-btn').addEventListener('click', openCodesModal);
+            document.getElementById('review-bulk-btn').addEventListener('click', approveSelected);
+            document.getElementById('review-form').addEventListener('submit', submitReviewForm);
+            document.getElementById('codes-add-btn').addEventListener('click', () => {
+                document.getElementById('codes-list').insertAdjacentHTML('beforeend', codeRowHtml('', '', '', false));
+            });
+            document.getElementById('codes-save-btn').addEventListener('click', saveCodes);
+            document.getElementById('review-select-all').addEventListener('change', e => {
+                document.querySelectorAll('#review-grid .rv-check').forEach(cb => {
+                    cb.checked = e.target.checked;
+                    if (e.target.checked) reviewSel.add(cb.dataset.id); else reviewSel.delete(cb.dataset.id);
+                });
+                updateBulkBtn();
+            });
+            document.getElementById('review-filters').addEventListener('click', e => {
+                const b = e.target.closest('[data-rv-filter]');
+                if (!b) return;
+                reviewFilter = b.dataset.rvFilter;
+                renderReview();
+            });
+            document.getElementById('review-summary').addEventListener('click', e => {
+                const b = e.target.closest('[data-rv-action]');
+                if (!b) return;
+                if (b.dataset.rvAction === 'codes') openCodesModal();
+                else { reviewFilter = b.dataset.rvAction; renderReview(); }
+            });
+            const grid = document.getElementById('review-grid');
+            grid.addEventListener('change', e => {
+                const cb = e.target.closest('.rv-check');
+                if (!cb) return;
+                if (cb.checked) reviewSel.add(cb.dataset.id); else reviewSel.delete(cb.dataset.id);
+                updateBulkBtn();
+            });
+            grid.addEventListener('click', e => {
+                const more = e.target.closest('.rv-chip.more');
+                if (more) { more.closest('.rv-chips').classList.remove('collapsed'); return; }
+                if (e.target.closest('[data-rv-codes]')) { openCodesModal(); return; }
+                const btn = e.target.closest('.card-action-btn');
+                if (!btn) return;
+                const id = btn.dataset.id;
+                const a = rawAccounts.find(x => x.id === id);
+                if (!a) return;
+                if (btn.dataset.act === 'approve') applyReview(approvalPayload(reviewModel(a), btn.closest('.rv-card')));
+                else if (btn.dataset.act === 'edit') openReviewModal(id);
+                else if (btn.dataset.act === 'skip') setReviewStatus([id], 'skipped');
+                else if (btn.dataset.act === 'reopen') setReviewStatus([id], 'pending');
+            });
+        }
+
         function selectSite(siteName) {
             currentSite = siteName;
             showArchive = false;
+            showReview = false;
             document.getElementById('search-input').value = '';
             renderView();
         }
@@ -1505,7 +2045,7 @@
                     document.getElementById('account-knowledge-links').value = data.KnowledgeLinks;
                     document.getElementById('account-floor-plan-urls').value = data.FloorPlanURLs;
                 }
-                const auto = !!(mode !== 'add' && data.autoDevices);
+                const auto = false;
                 ['account-software-apps', 'account-wfh-apps'].forEach(id => {
                     const field = document.getElementById(id);
                     field.readOnly = auto;
