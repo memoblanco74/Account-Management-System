@@ -843,6 +843,43 @@
         </div>
     </div>
 
+    <div id="newacc-modal" class="modal hidden">
+        <div class="modal-content glass-panel">
+            <span class="close-btn" onclick="document.getElementById('newacc-modal').classList.add('hidden')">×</span>
+            <h2 id="na-title"><i class="fas fa-circle-plus"></i> New account</h2>
+            <form id="newacc-form" novalidate>
+                <input type="hidden" id="na-conv">
+                <div class="form-group">
+                    <label for="na-name">Account name:</label>
+                    <input type="text" id="na-name" placeholder="Required">
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="na-site">Site:</label>
+                        <input list="na-sites-datalist" id="na-site" placeholder="Select or type...">
+                        <datalist id="na-sites-datalist"></datalist>
+                    </div>
+                    <div class="form-group">
+                        <label for="na-floor">Floors:</label>
+                        <input type="text" id="na-floor" placeholder="T20 | B11">
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="na-wfs">WFS Apps (comma-separated):</label>
+                    <textarea id="na-wfs" rows="4"></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="na-wfh">WFH Apps (comma-separated):</label>
+                    <textarea id="na-wfh" rows="4"></textarea>
+                </div>
+                <div id="na-extras" class="rv-extras"></div>
+                <div class="form-buttons">
+                    <button type="submit" class="action-btn" style="background: linear-gradient(135deg, #22c55e, #15803d);"><i class="fas fa-plus"></i> Create account</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <div id="codes-modal" class="modal hidden">
         <div class="modal-content glass-panel">
             <span class="close-btn" onclick="document.getElementById('codes-modal').classList.add('hidden')">×</span>
@@ -1418,7 +1455,7 @@
         const norm = v => String(v ?? '').trim().toLowerCase();
         const splitApps = v => String(v || '').split(',').map(x => x.trim()).filter(Boolean);
         const appKey = v => String(v).toLowerCase().replace(/[0-9][0-9.]*/g, '').replace(/[^a-z؀-ۿ]+/g, ' ').trim();
-        const RV_FILTERS = [['pending', 'Pending'], ['attention', 'Attention'], ['approved', 'Approved'], ['skipped', 'Skipped'], ['nopdq', 'No PDQ'], ['all', 'All']];
+        const RV_FILTERS = [['pending', 'Pending'], ['attention', 'Attention'], ['new', 'New'], ['approved', 'Approved'], ['skipped', 'Skipped'], ['nopdq', 'No PDQ'], ['all', 'All']];
         const floorsOf = e => {
             const f = (e && e.floors) || [];
             const keep = f.filter(x => x.n >= 2);
@@ -1505,6 +1542,107 @@
             return `<div class="rv-row"><div class="rv-label"><i class="fas ${icon}"></i> ${label}</div>${chips.length ? chipsHtml(chips) : '<span class="rv-dim">Empty</span>'}</div>`;
         }
 
+        function newModel(n) {
+            const sites = n.proposal.sites || [];
+            const total = sites.reduce((t, e) => t + e.n, 0);
+            const sug = e => e.n >= 3 || (total > 0 && e.n / total >= 0.2);
+            const mapped = sites.filter(e => e.site);
+            const main = mapped.find(sug) || null;
+            const wfh = n.proposal.wfh || null;
+            return {
+                n, conv: n.conv, sites, main, wfh,
+                extras: mapped.filter(e => e !== main && sug(e)),
+                unmapped: sites.filter(e => !e.site && sug(e)),
+                siteDevices: total,
+                wfhDevices: wfh ? wfh.n : 0,
+                status: n.status === 'ignored' ? 'ignored' : 'pending'
+            };
+        }
+
+        function newCardHtml(m) {
+            const pct = (m.siteDevices + m.wfhDevices) ? Math.round(m.siteDevices * 100 / (m.siteDevices + m.wfhDevices)) : 0;
+            const badges = [m.status === 'ignored' ? '<span class="card-badge mute">Ignored</span>' : '<span class="card-badge ok"><i class="fas fa-circle-plus"></i> New</span>', `<span class="card-badge">${esc(m.conv)}</span>`];
+            if (!m.main) badges.push('<span class="card-badge warn"><i class="fas fa-triangle-exclamation"></i> No linked site</span>');
+            const siteChips = m.sites.slice(0, 6).map(e => ({ text: (e.site || 'Code ' + e.code) + ' · ' + e.n + (e.hq && !e.cc ? ' HQ' : e.cc && !e.hq ? ' CC' : ''), cls: e === m.main ? 'mine' : (e.site ? '' : 'warn') }));
+            const wfsKeys = new Set(splitApps(m.main && m.main.apps).map(appKey));
+            const body = `<div class="rv-row"><div class="rv-label"><i class="fas fa-building"></i> Sites</div>${siteChips.length ? chipsHtml(siteChips, 6) : '<span class="rv-dim">WFH devices only</span>'}</div>
+                <div class="rv-row"><div class="rv-label"><i class="fas fa-layer-group"></i> Floor</div><span class="rv-val">${esc(m.main ? floorsOf(m.main) : '') || '&mdash;'}</span></div>
+                ${appsRowHtml('WFS Apps', 'fa-cogs', '', m.main && m.main.apps ? m.main.apps : '', null)}
+                ${appsRowHtml('WFH Apps', 'fa-house-laptop', '', m.wfh && m.wfh.apps ? m.wfh.apps : '', wfsKeys)}`;
+            const btn = (cls, act, icon, label) => `<button class="card-action-btn ${cls}" type="button" data-act="${act}" data-conv="${esc(m.conv)}" title="${label}"><i class="fas ${icon}"></i><span>${label}</span></button>`;
+            let footer = '';
+            if (currentUser && currentUser.canAdd && m.status === 'pending') footer += btn('details', 'newcreate', 'fa-plus', 'Create');
+            footer += m.status === 'pending' ? btn('skip', 'newignore', 'fa-eye-slash', 'Ignore') : btn('skip', 'newreopen', 'fa-rotate-left', 'Reopen');
+            return `<div class="account-card rv-card" data-conv="${esc(m.conv)}" style="--tc:${siteColor(m.main ? m.main.site : m.conv)}${m.status === 'ignored' ? ';opacity:.7' : ''}">
+                <div class="ac-head">
+                    <img src="${esc(avatarFor(m.conv))}" alt="${esc(m.conv)}" class="account-card-image">
+                    <div class="ac-title"><span class="ac-type">New convention</span><h4>${esc(m.conv)}</h4></div>
+                    <div class="card-badges">${badges.join('')}</div>
+                    <div class="ac-stock"><span class="cap">PDQ devices</span><span class="num">${m.siteDevices}<small>site</small>${m.wfhDevices}<small>WFH</small></span><div class="bar"><i style="--w:${pct}%"></i></div></div>
+                </div>
+                <div class="ac-body">${body}</div>
+                <div class="ac-footer">${footer}</div>
+            </div>`;
+        }
+
+        function openNewModal(conv) {
+            const n = (reviewData.new || []).find(x => x.conv === conv);
+            if (!n) return;
+            const m = newModel(n);
+            document.getElementById('na-title').innerHTML = '<i class="fas fa-circle-plus"></i> New account &middot; ' + esc(conv);
+            document.getElementById('na-conv').value = conv;
+            document.getElementById('na-name').value = '';
+            document.getElementById('na-site').value = m.main ? m.main.site : '';
+            document.getElementById('na-floor').value = m.main ? floorsOf(m.main) : '';
+            document.getElementById('na-wfs').value = m.main && m.main.apps ? m.main.apps : '';
+            document.getElementById('na-wfh').value = m.wfh && m.wfh.apps ? m.wfh.apps : '';
+            document.getElementById('na-sites-datalist').innerHTML = companyData.map(d => `<option value="${esc(d.site)}"></option>`).join('');
+            document.getElementById('na-extras').innerHTML = m.extras.map(e => `<div class="rv-addrow"><input type="checkbox" data-site="${esc(e.site)}" data-apps="${esc(e.apps || '')}" checked><span>Add a card in <b>${esc(e.site)}</b> &middot; ${e.n} devices</span><input type="text" class="rv-extra-floor" value="${esc(floorsOf(e))}" placeholder="Floors"></div>`).join('');
+            document.getElementById('newacc-modal').classList.remove('hidden');
+            document.getElementById('na-name').focus();
+        }
+
+        async function submitNewForm(ev) {
+            ev.preventDefault();
+            const pl = {
+                conv: document.getElementById('na-conv').value,
+                name: document.getElementById('na-name').value.trim(),
+                site: document.getElementById('na-site').value.trim(),
+                floor: document.getElementById('na-floor').value.trim(),
+                software_apps: document.getElementById('na-wfs').value.trim(),
+                wfh_apps: document.getElementById('na-wfh').value.trim(),
+                extras: []
+            };
+            if (!pl.name || !pl.site) { showToast('error', 'Name and site are required'); return; }
+            document.querySelectorAll('#na-extras .rv-addrow').forEach(row => {
+                const cb = row.querySelector('input[type="checkbox"]');
+                if (cb.checked) pl.extras.push({ site: cb.dataset.site, floor: row.querySelector('.rv-extra-floor').value.trim(), software_apps: cb.dataset.apps });
+            });
+            document.getElementById('newacc-modal').classList.add('hidden');
+            document.getElementById('loading-overlay').classList.remove('hidden');
+            try {
+                const res = await rpc('acc_review_new_create', pl);
+                await fetchDataFromServer();
+                await loadReview();
+                showToast('success', 'Account created' + (res.created > 1 ? ' with ' + (res.created - 1) + ' extra card(s)' : ''));
+            } catch (err) {
+                if (err.message === 'Invalid username or password.') handleLogout(); else showError(err);
+            } finally {
+                document.getElementById('loading-overlay').classList.add('hidden');
+            }
+        }
+
+        async function setNewStatus(conv, status) {
+            try {
+                await rpc('acc_review_new_set_status', { conv, status });
+                const n = (reviewData.new || []).find(x => x.conv === conv);
+                if (n) n.status = status === 'ignored' ? 'ignored' : null;
+                renderReview();
+            } catch (err) {
+                showError(err);
+            }
+        }
+
         function reviewCardHtml(m) {
             const a = m.a;
             const imgUrl = a.Image && !String(a.Image).startsWith('file://') ? formatDriveLink(a.Image) : avatarFor(a.Name);
@@ -1563,7 +1701,9 @@
             const grid = document.getElementById('review-grid');
             if (!reviewData) { grid.innerHTML = '<p class="placeholder">Loading PDQ proposals...</p>'; return; }
             const models = rawAccounts.filter(a => !a.archivedAt).map(reviewModel);
-            const count = f => models.filter(m => rvMatch(m, f)).length;
+            const newAll = (reviewData.new || []).map(newModel);
+            const newPend = newAll.filter(m => m.status === 'pending').length;
+            const count = f => f === 'new' ? newPend : models.filter(m => rvMatch(m, f)).length;
             const withPdq = models.filter(m => m.p).length || 1;
             const pend = count('pending'), appr = count('approved'), att = count('attention');
             const unm = reviewData.codes.filter(c => !c.site && c.devices > 0).length;
@@ -1571,6 +1711,7 @@
                 { c: '#3b82f6', ico: 'fa-hourglass-half', t: 'Pending', n: pend, sub: 'of ' + withPdq + ' with PDQ data', p: pend * 100 / withPdq },
                 { c: '#22c55e', ico: 'fa-circle-check', t: 'Approved', n: appr, sub: 'Reviewed', p: appr * 100 / withPdq },
                 { c: '#f59e0b', ico: 'fa-triangle-exclamation', t: 'Attention', n: att, sub: 'Show', p: att * 100 / withPdq, act: 'attention' },
+                { c: '#14b8a6', ico: 'fa-circle-plus', t: 'New conventions', n: newPend, sub: 'Show', p: newPend ? 100 : 0, act: 'new' },
                 { c: '#8b5cf6', ico: 'fa-hashtag', t: 'Unlinked codes', n: unm, sub: 'Site Codes', p: unm ? 100 : 0, act: 'codes' }
             ];
             document.getElementById('review-summary').innerHTML = cards.map(k => `<div class="summary-card" style="--tc:${k.c};--pct:${Math.round(k.p)}">
@@ -1584,6 +1725,16 @@
             sel.innerHTML = '<option value="">All sites</option>' + companyData.map(d => `<option value="${esc(d.site)}">${esc(d.site)}</option>`).join('');
             sel.value = companyData.some(d => d.site === keep) ? keep : '';
             const q = norm(document.getElementById('review-search').value);
+            if (reviewFilter === 'new') {
+                const nl = newAll.filter(m => (!sel.value || m.sites.some(e => e.site === sel.value)) && (!q || norm(m.conv).includes(q))).sort((x, y) => (x.status === 'ignored') - (y.status === 'ignored') || y.n.devices - x.n.devices || x.conv.localeCompare(y.conv));
+                grid.innerHTML = nl.length ? nl.map(newCardHtml).join('') : '<p class="placeholder">No new conventions found in the PDQ reports.</p>';
+                const at0 = reviewData.computed_at ? new Date(reviewData.computed_at).toLocaleString() : 'not yet';
+                document.getElementById('review-note').innerHTML = `<span>PDQ data processed: <b>${esc(at0)}</b> &middot; Conventions with 3+ devices that have no account yet</span>`;
+                document.getElementById('review-select-all').checked = false;
+                updateBulkBtn();
+                updateReviewCount();
+                return;
+            }
             const list = models.filter(m => rvMatch(m, reviewFilter) && (!sel.value || m.a.Site === sel.value) && (!q || [m.a.Name, m.a.Convention].some(v => norm(v).includes(q))))
                 .sort((x, y) => String(x.a.Site).localeCompare(String(y.a.Site)) || String(x.a.Name).localeCompare(String(y.a.Name)));
             grid.innerHTML = list.length ? list.map(reviewCardHtml).join('') : '<p class="placeholder">Nothing to show for this filter.</p>';
@@ -1777,6 +1928,7 @@
             document.getElementById('review-codes-btn').addEventListener('click', openCodesModal);
             document.getElementById('review-bulk-btn').addEventListener('click', approveSelected);
             document.getElementById('review-form').addEventListener('submit', submitReviewForm);
+            document.getElementById('newacc-form').addEventListener('submit', submitNewForm);
             document.getElementById('codes-add-btn').addEventListener('click', () => {
                 document.getElementById('codes-list').insertAdjacentHTML('beforeend', codeRowHtml('', '', '', false));
             });
@@ -1813,6 +1965,12 @@
                 if (e.target.closest('[data-rv-codes]')) { openCodesModal(); return; }
                 const btn = e.target.closest('.card-action-btn');
                 if (!btn) return;
+                if (btn.dataset.conv) {
+                    if (btn.dataset.act === 'newcreate') openNewModal(btn.dataset.conv);
+                    else if (btn.dataset.act === 'newignore') setNewStatus(btn.dataset.conv, 'ignored');
+                    else if (btn.dataset.act === 'newreopen') setNewStatus(btn.dataset.conv, 'pending');
+                    return;
+                }
                 const id = btn.dataset.id;
                 const a = rawAccounts.find(x => x.id === id);
                 if (!a) return;
