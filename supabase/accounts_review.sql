@@ -85,7 +85,7 @@ begin
   agg as materialized (select cs, scope, k, count(*) n from seen group by cs, scope, k),
   keep as materialized (
     select g.cs, g.scope, g.k from agg g join tot t on t.cs=g.cs and t.scope=g.scope
-    where g.n >= 0.7*t.n or (g.scope='W' and g.k='ivanti-vpn')
+    where g.n >= 0.7*t.n
   ),
   used as materialized (select distinct cs, scope, app_id from pairs),
   latest as materialized (
