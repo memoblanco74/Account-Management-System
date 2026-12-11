@@ -1111,6 +1111,64 @@
             initializeApp();
         });
 
+        const navStack = [];
+        let navRestoring = false;
+        let navIgnore = 0;
+        const navOverlays = () => [...document.querySelectorAll('.modal:not(.hidden), .details-wrapper:not(.hidden)'), ...(guestReady && !document.getElementById('login-container').classList.contains('hidden') ? [document.getElementById('login-container')] : [])];
+        const navOverlayCount = () => navStack.filter(e => e.t === 'o').length;
+        const navView = () => ({ site: currentSite, archive: showArchive, review: showReview });
+        const navSig = v => `${v.review ? 'r' : v.archive ? 'a' : 's'}:${v.site || ''}`;
+        function navSettle() {
+            const open = navOverlays().length;
+            let have = navOverlayCount();
+            while (have < open) { navStack.push({ t: 'o' }); history.pushState({ nav: navStack.length }, ''); have++; }
+            while (have > open) {
+                const i = navStack.map(e => e.t).lastIndexOf('o');
+                if (i === navStack.length - 1) { navStack.pop(); navIgnore++; history.back(); }
+                else navStack[i] = { t: 'x' };
+                have--;
+            }
+        }
+        function navCloseTop() {
+            const list = navOverlays();
+            const el = list[list.length - 1];
+            if (!el) return;
+            if (el.id === 'login-container') { document.getElementById('login-cancel-btn').click(); return; }
+            el.classList.add('hidden');
+        }
+        function navWrap(name) {
+            const orig = window[name];
+            window[name] = function (...args) {
+                const before = navView();
+                const r = orig.apply(this, args);
+                if (!navRestoring && navSig(before) !== navSig(navView())) { navStack.push({ t: 'v', prev: before }); history.pushState({ nav: navStack.length }, ''); }
+                return r;
+            };
+        }
+        ['selectSite', 'showArchiveView', 'showReviewView'].forEach(navWrap);
+        window.addEventListener('popstate', () => {
+            if (navIgnore > 0) { navIgnore--; return; }
+            const e = navStack.pop();
+            if (!e) return;
+            if (e.t === 'x') { history.back(); return; }
+            if (e.t === 'o') {
+                if (navOverlays().length) navCloseTop();
+                else history.back();
+                return;
+            }
+            if (navOverlays().length) { navStack.push(e); history.pushState({ nav: navStack.length }, ''); navCloseTop(); return; }
+            navRestoring = true;
+            try {
+                const v = e.prev;
+                if (v.review) showReviewView();
+                else if (v.archive) showArchiveView();
+                else if (v.site) selectSite(v.site);
+                else { currentSite = null; showArchive = false; showReview = false; renderView(); }
+            } finally { navRestoring = false; }
+        });
+        new MutationObserver(() => navSettle()).observe(document.body, { subtree: true, attributes: true, attributeFilter: ['class'] });
+        try { history.replaceState({ nav: 0 }, ''); } catch (e) {}
+
         function initializeApp() {
             const savedTheme = localStorage.getItem('theme2') || 'dark';
             setTheme(savedTheme);
