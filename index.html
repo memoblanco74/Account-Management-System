@@ -556,7 +556,7 @@
       .rv-actions .action-btn:disabled i { color: var(--text-muted); }
       .rv-note { margin: 0 0 16px; font-size: .85em; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
       .rv-note .lg { display: inline-flex; align-items: center; gap: 6px; }
-      .rv-card .ac-stock .num small { font-size: .5em; font-weight: 600; color: var(--text-muted); margin: 0 6px 0 3px; text-transform: uppercase; letter-spacing: .07em; }
+      .ac-stock .num small { font-size: .5em; font-weight: 600; color: var(--text-muted); margin: 0 6px 0 3px; text-transform: uppercase; letter-spacing: .07em; }
       .rv-row { padding: 11px 0; border-bottom: 1px dashed var(--border-color); }
       .rv-row:last-child { border-bottom: none; }
       .rv-label { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; font-size: .75em; font-weight: 700; text-transform: uppercase; letter-spacing: .07em; color: var(--text-muted); }
@@ -1064,7 +1064,7 @@
         const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 
         const ACCOUNT_FIELD_MAP = { id: 'id', Site: 'site', Name: 'name', Floor: 'floor', Convention: 'convention', Image: 'image', ImageType: 'image_type', WindowsActivation: 'windows_activation', Domain: 'domain', SoftwareApps: 'software_apps', WFHApps: 'wfh_apps', KnowledgeLinks: 'knowledge_links', FloorPlanURLs: 'floor_plan_urls' };
-        const fromRow = r => Object.defineProperties(Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [h, r[c] ?? ''])), { autoDevices: { value: r.auto_devices || 0 }, archivedAt: { value: r.archived_at || null } });
+        const fromRow = r => Object.defineProperties(Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [h, r[c] ?? ''])), { autoDevices: { value: r.auto_devices || 0 }, siteDevices: { value: r.site_devices || 0 }, wfhDevices: { value: r.wfh_devices || 0 }, archivedAt: { value: r.archived_at || null } });
         const toRow = a => Object.fromEntries(Object.entries(ACCOUNT_FIELD_MAP).map(([h, c]) => [c, a[h] || '']));
 
         async function post(path, body) {
@@ -1634,7 +1634,7 @@
                     <img src="${esc(avatarFor(m.conv))}" alt="${esc(m.conv)}" class="account-card-image">
                     <div class="ac-title"><span class="ac-type">New convention</span><h4>${esc(m.conv)}</h4></div>
                     <div class="card-badges">${badges.join('')}</div>
-                    <div class="ac-stock"><span class="cap">PDQ devices</span><span class="num">${m.siteDevices}<small>site</small>${m.wfhDevices}<small>WFH</small></span><div class="bar"><i style="--w:${pct}%"></i></div></div>
+                    <div class="ac-stock"><span class="cap">PDQ devices</span><span class="num">${m.siteDevices}<small>WFS</small>${m.wfhDevices}<small>WFH</small></span><div class="bar"><i style="--w:${pct}%"></i></div></div>
                 </div>
                 <div class="ac-body">${body}</div>
                 <div class="ac-footer">${footer}</div>
@@ -1749,7 +1749,7 @@
                     <img src="${esc(imgUrl)}" alt="${esc(a.Name)}" class="account-card-image" loading="lazy" onerror="this.onerror=null;this.src=avatarFor(this.alt)">
                     <div class="ac-title"><span class="ac-type">${esc(a.Site || 'Account')}</span><h4>${esc(a.Name)}</h4></div>
                     <div class="card-badges">${badges.join('')}</div>
-                    ${m.p ? `<div class="ac-stock"><span class="cap">PDQ devices</span><span class="num">${m.siteDevices}<small>site</small>${m.wfhDevices}<small>WFH</small></span><div class="bar"><i style="--w:${pct}%"></i></div></div>` : ''}
+                    ${m.p ? `<div class="ac-stock"><span class="cap">PDQ devices</span><span class="num">${m.siteDevices}<small>WFS</small>${m.wfhDevices}<small>WFH</small></span><div class="bar"><i style="--w:${pct}%"></i></div></div>` : ''}
                 </div>
                 <div class="ac-body">${body}</div>
                 ${footer ? `<div class="ac-footer">${footer}</div>` : ''}
@@ -2168,7 +2168,7 @@
                         ${badges.length ? `<div class="card-badges">${badges.join('')}</div>` : ''}
                         <div class="ac-stock">
                             <span class="cap">${devices ? 'PDQ devices' : 'No PDQ data'}</span>
-                            <span class="num">${devices}</span>
+                            <span class="num">${devices ? `${Number(account.siteDevices) || 0}<small>WFS</small>${Number(account.wfhDevices) || 0}<small>WFH</small>` : 0}</span>
                             <div class="bar"><i style="--w:${Math.round(devices * 100 / maxDevices)}%"></i></div>
                         </div>
                     </div>
@@ -2229,7 +2229,7 @@
                          </a>`;
              }).join('');
 
-             const autoNote = account.autoDevices ? `<div class="detail-item"><strong><i class="fas fa-rotate"></i> Apps source:</strong> <span>PDQ (${Number(account.autoDevices)} devices)</span></div>` : '';
+             const autoNote = account.autoDevices ? `<div class="detail-item"><strong><i class="fas fa-rotate"></i> Apps source:</strong> <span>PDQ (${Number(account.siteDevices) || 0} WFS + ${Number(account.wfhDevices) || 0} WFH devices)</span></div>` : '';
 
              container.innerHTML = `
                 <h2>${esc(account.Name)}</h2>
