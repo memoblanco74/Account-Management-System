@@ -6,7 +6,7 @@
     <title>Advanced Account Management System</title>
     <link rel="icon" href="https://i.ibb.co/8gL0jmF3/web.png">
     <link rel="manifest" href="manifest.webmanifest">
-    <meta name="theme-color" content="#0f172a">
+    <meta name="theme-color" content="#0e1116">
     <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-title" content="Accounts">
     <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
@@ -20,57 +20,58 @@
     
     <style>
       :root {
-        --bg-color: #dff2e9;
-        --primary-bg-color: rgba(220, 245, 235, 0.55);
-        --secondary-bg-color: rgba(200, 238, 220, 0.45);
-        --tertiary-bg-color: rgba(180, 230, 205, 0.35);
-        --text-color: #0a0a0f;
-        --header-color: #050508;
-        --sub-header-color: #12121a;
-        --border-color: rgba(100, 180, 140, 0.25);
-        --shadow-color: rgba(20, 100, 60, 0.1);
-        --primary-accent-color: #007bff;
-        --primary-accent-hover: #0056b3;
-        --fancy-grad-1: #007bff;
-        --fancy-grad-2: #00c6ff;
-        --violet: #8b5cf6;
-        --input-bg-color: rgba(240, 252, 246, 0.7);
-        --input-border-color: rgba(100, 180, 140, 0.3);
-        --input-focus-shadow: rgba(0, 123, 255, 0.25);
+        --bg-color: #eef1f5;
+        --primary-bg-color: rgba(255, 255, 255, 0.6);
+        --secondary-bg-color: rgba(241, 245, 249, 0.7);
+        --tertiary-bg-color: rgba(226, 232, 240, 0.6);
+        --text-color: #0f172a;
+        --header-color: #020617;
+        --sub-header-color: #1e293b;
+        --border-color: rgba(100, 116, 139, 0.25);
+        --shadow-color: rgba(15, 23, 42, 0.1);
+        --primary-accent-color: #0284c7;
+        --primary-accent-hover: #0369a1;
+        --fancy-grad-1: #0284c7;
+        --fancy-grad-2: #38bdf8;
+        --violet: #6366f1;
+        --input-bg-color: rgba(255, 255, 255, 0.8);
+        --input-border-color: rgba(100, 116, 139, 0.3);
+        --input-focus-shadow: rgba(2, 132, 199, 0.25);
         --success-color: #28a745;
         --danger-color: #dc3545;
         --warning-color: #ffc107;
         --secondary-color: #6c757d;
-        --text-muted: #4d5f57;
-        --page-bg: linear-gradient(135deg, #e8f5f0 0%, #f0faf5 25%, #e4f4ed 50%, #edf8f3 75%, #f5fdf8 100%);
-        --bar-bg: rgba(223, 242, 233, 0.9);
+        --text-muted: #475569;
+        --page-bg: linear-gradient(135deg, #eef1f5 0%, #f6f8fb 50%, #e8edf3 100%);
+        --bar-bg: rgba(238, 241, 245, 0.92);
         --glass-bg: var(--primary-bg-color);
         --glass-border: var(--border-color);
         --glass-shadow: 0 8px 32px var(--shadow-color);
         --glass-hover: var(--tertiary-bg-color);
       }
       [data-theme="dark"] {
-        --bg-color: #0f172a;
-        --primary-bg-color: rgba(15, 23, 42, 0.4);
-        --secondary-bg-color: rgba(30, 41, 59, 0.4);
-        --tertiary-bg-color: rgba(51, 65, 85, 0.4);
+        --bg-color: #0e1116;
+        --primary-bg-color: rgba(14, 17, 22, 0.5);
+        --secondary-bg-color: rgba(32, 38, 48, 0.5);
+        --tertiary-bg-color: rgba(58, 66, 80, 0.45);
         --text-color: #cdd9f5;
         --header-color: #e8eeff;
         --sub-header-color: #dce6ff;
         --border-color: rgba(255, 255, 255, 0.1);
         --shadow-color: rgba(0, 0, 0, 0.3);
-        --primary-accent-color: #0d8eff;
-        --primary-accent-hover: #3aa1ff;
-        --fancy-grad-1: #3aa1ff;
-        --fancy-grad-2: #00e5ff;
+        --primary-accent-color: #38bdf8;
+        --primary-accent-hover: #7dd3fc;
+        --fancy-grad-1: #0ea5e9;
+        --fancy-grad-2: #67e8f9;
         --input-bg-color: rgba(51, 51, 51, 0.4);
         --input-border-color: rgba(85, 85, 85, 0.3);
-        --input-focus-shadow: rgba(13, 142, 255, 0.35);
+        --input-focus-shadow: rgba(56, 189, 248, 0.4);
         --warning-color: #f3c322;
         --secondary-color: #8f969c;
         --text-muted: #94a3b8;
-        --page-bg: linear-gradient(45deg, #0f2027, #203a43, #2c5364);
-        --bar-bg: rgba(15, 23, 42, 0.92);
+        --page-bg: linear-gradient(135deg, #0b0d11, #171b22 55%, #222833);
+        --bar-bg: rgba(14, 17, 22, 0.94);
+        --violet: #a5b4fc;
       }
       body {
           font-family: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
@@ -2789,7 +2790,7 @@
             document.documentElement.setAttribute('data-theme', t);
             localStorage.setItem('theme2', t);
             const meta = document.querySelector('meta[name="theme-color"]');
-            if (meta) meta.setAttribute('content', t === 'dark' ? '#0f172a' : '#e8f5f0');
+            if (meta) meta.setAttribute('content', t === 'dark' ? '#0e1116' : '#eef1f5');
             document.getElementById('theme-switcher').checked = t === 'dark';
         }
 
