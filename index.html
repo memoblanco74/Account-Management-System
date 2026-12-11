@@ -542,11 +542,18 @@
       .rv-toolbar .search-box input { padding-left: 42px; }
       .rv-filters { overflow-x: auto; max-width: 100%; scrollbar-width: none; }
       .rv-filters::-webkit-scrollbar { display: none; }
-      .rv-filters button { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; }
+      .rv-filters button { white-space: nowrap; display: inline-flex; align-items: center; gap: 6px; flex: 0 0 auto; }
       .rv-filters button b { font-size: .85em; opacity: .75; }
       .sort-buttons.rv-filters button.active { opacity: 1; color: #fff; background: linear-gradient(135deg, var(--primary-accent-color), var(--violet)); box-shadow: 0 6px 18px -4px color-mix(in srgb, var(--primary-accent-color) 65%, transparent), inset 0 1px 0 rgba(255,255,255,.28); }
       .rv-select { padding: 10px 12px; border-radius: 8px; background: var(--input-bg-color); border: 1px solid var(--input-border-color); color: var(--text-color); font-family: inherit; font-weight: 600; max-width: 100%; }
       .rv-actions { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+      .rv-actions .action-btn { padding: 10px 16px; font-size: .9rem; font-weight: 700; border-radius: 12px; white-space: nowrap; background: var(--secondary-bg-color); color: var(--text-color); border: 1px solid var(--border-color); text-shadow: none; }
+      .rv-actions .action-btn i { color: var(--primary-accent-color); }
+      .rv-actions .action-btn:hover:not(:disabled) { border-color: var(--primary-accent-color); box-shadow: 0 8px 20px -8px color-mix(in srgb, var(--primary-accent-color) 55%, transparent); }
+      .rv-actions .action-btn.add-btn { background: linear-gradient(135deg, #22c55e, #15803d); border-color: transparent; color: #fff; }
+      .rv-actions .action-btn.add-btn i { color: #fff; }
+      .rv-actions .action-btn:disabled { background: var(--secondary-bg-color) !important; color: var(--text-muted); border: 1px dashed var(--border-color); opacity: .7; }
+      .rv-actions .action-btn:disabled i { color: var(--text-muted); }
       .rv-note { margin: 0 0 16px; font-size: .85em; color: var(--text-muted); display: flex; flex-wrap: wrap; gap: 6px 16px; align-items: center; }
       .rv-note .lg { display: inline-flex; align-items: center; gap: 6px; }
       .rv-card .ac-stock .num small { font-size: .5em; font-weight: 600; color: var(--text-muted); margin: 0 6px 0 3px; text-transform: uppercase; letter-spacing: .07em; }
@@ -596,7 +603,8 @@
         .sidebar-footer .sidebar-btn .lbl { white-space: nowrap; }
         .rv-toolbar { gap: 10px; }
         .rv-toolbar .rv-select, .rv-toolbar .rv-actions { flex: 1 1 100%; }
-        .rv-actions .action-btn { flex: 1; justify-content: center; }
+        .rv-actions .action-btn { flex: 1 1 calc(50% - 5px); min-width: 0; justify-content: center; padding: 11px 10px; }
+        .rv-actions #review-bulk-btn { flex: 1 1 calc(100% - 44px); }
         .codes-row { grid-template-columns: 64px 1fr; }
         .plans-row { grid-template-columns: minmax(0, 1fr) 76px auto; }
         .plans-row .pl-url { grid-column: 1 / -1; order: 4; }
